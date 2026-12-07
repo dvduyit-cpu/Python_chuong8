@@ -1,41 +1,42 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chương 8 – Ứng dụng console</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f4f7fb;color:#203047;font:16px/1.7 Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:#123d73;color:white;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:20px;margin:0}header small{color:#dbeafe}.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;padding:20px}nav{position:sticky;top:100px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;background:white;padding:14px;border:1px solid #d7e1ef;border-radius:12px}nav a{display:block;color:#194d89;text-decoration:none;padding:8px;font-size:14px}section{background:white;padding:24px;border:1px solid #d7e1ef;border-radius:14px;margin-bottom:20px}h2{color:#123d73;border-bottom:2px solid #dbeafe;padding-bottom:8px}h3{color:#20578d;margin-top:26px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142238;color:#f1f5f9;border-radius:9px;padding:15px;position:relative;font:14px/1.6 Consolas,monospace}button{cursor:pointer;border:1px solid #b7c9df;border-radius:7px;padding:6px 10px;background:white;color:#123d73}.copy{display:block;margin:0 0 8px auto}.exercise{padding:16px;background:#f6faff;border:1px solid #cdddef;border-radius:10px;margin:18px 0}.exercise h3{margin-top:0}.check{display:block;padding:8px}li{margin-bottom:5px}@media(max-width:800px){.layout{display:block;padding:10px}nav{position:static;max-height:none;margin-bottom:12px}header{position:static}section{padding:14px}header h1{font-size:17px}}@media print{nav,button,header small{display:none}.layout{display:block}header{position:static;color:black;background:white}section{border:none;padding:0}pre{background:white;color:black;border:1px solid #aaa}}</style></head><body><header><div><h1>CHƯƠNG 8: ỨNG DỤNG CONSOLE (CLI)</h1><small>argparse · logging · kiểm thử | 9 giờ</small></div><button onclick="window.print()">In / PDF</button></header><div class="layout"><nav><b>MỤC LỤC</b><a href="#intro">1. Mục tiêu và chuẩn bị (30 phút)</a><a href="#cli">2. argparse – tham số và lệnh con (150 phút)</a><a href="#project">3. Cấu trúc dự án và import (90 phút)</a><a href="#config">4. Logging và cấu hình (120 phút)</a><a href="#tests">5. Kiểm thử unittest và pytest (120 phút)</a><a href="#finalproject">6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</a><a href="#ex">7. 10 bài tập cuối chương (tự học bổ sung)</a><a href="#review">8. Tổng kết và tự đánh giá</a></nav><main><section id="intro"><h2>1. Mục tiêu và chuẩn bị (30 phút)</h2><p>CLI (Command-Line Interface) là giao diện dòng lệnh: người dùng nhập lệnh và tham số ngay khi khởi động chương trình, thay vì phải trả lời từng câu hỏi bằng input(). Sau chương này, bạn có thể xây dựng ứng dụng nhiều lệnh, tổ chức mã thành module, lưu cấu hình và nhật ký, viết kiểm thử tự động và tài liệu sử dụng.</p><ol><li>Cài Python 3.11 trở lên và VS Code.</li><li>Tạo thư mục CHUONG_8_THUC_HANH; mở bằng File → Open Folder trong VS Code.</li><li>Chọn Terminal → New Terminal; kiểm tra thư mục hiện tại bằng lệnh cd trên CMD hoặc pwd trên PowerShell.</li><li>Kiểm tra phiên bản Python; nếu python không hoạt động trên Windows, thay bằng py trong các lệnh tương ứng.</li></ol><pre><code>python --version
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Chương 8 – Ứng dụng console</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f4f7fb;color:#203047;font:16px/1.7 Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:#123d73;color:white;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:20px;margin:0}header small{color:#dbeafe}.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;padding:20px}nav{position:sticky;top:100px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;background:white;padding:14px;border:1px solid #d7e1ef;border-radius:12px}nav a{display:block;color:#194d89;text-decoration:none;padding:8px;font-size:14px}section{background:white;padding:24px;border:1px solid #d7e1ef;border-radius:14px;margin-bottom:20px}h2{color:#123d73;border-bottom:2px solid #dbeafe;padding-bottom:8px}h3{color:#20578d;margin-top:26px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142238;color:#f1f5f9;border-radius:9px;padding:15px;position:relative;font:14px/1.6 Consolas,monospace}button{cursor:pointer;border:1px solid #b7c9df;border-radius:7px;padding:6px 10px;background:white;color:#123d73}.copy{display:block;margin:0 0 8px auto}.exercise{padding:16px;background:#f6faff;border:1px solid #cdddef;border-radius:10px;margin:18px 0}.exercise h3{margin-top:0}.check{display:block;padding:8px}li{margin-bottom:5px}@media(max-width:800px){.layout{display:block;padding:10px}nav{position:static;max-height:none;margin-bottom:12px}header{position:static}section{padding:14px}header h1{font-size:17px}}@media print{nav,button,header small{display:none}.layout{display:block}header{position:static;color:black;background:white}section{border:none;padding:0}pre{background:white;color:black;border:1px solid #aaa}}</style><style>details.solution{margin-top:16px;border:1px solid #b9cde6;border-radius:10px;padding:14px;background:#f8fbff}details.solution summary{cursor:pointer;color:#174578;font-weight:bold}details.solution h4{overflow-wrap:anywhere}pre{max-width:100%;overflow:auto}</style></head><body><header><div><h1>CHƯƠNG 8: ỨNG DỤNG CONSOLE (CLI)</h1><small>argparse · logging · kiểm thử | 9 giờ</small></div><button onclick="window.print()">In / PDF</button></header><div class="layout"><nav><b>MỤC LỤC</b><a href="#intro">1. Mục tiêu và chuẩn bị (30 phút)</a><a href="#cli">2. argparse – tham số và lệnh con (150 phút)</a><a href="#project">3. Cấu trúc dự án và import (90 phút)</a><a href="#config">4. Logging và cấu hình (120 phút)</a><a href="#tests">5. Kiểm thử unittest và pytest (120 phút)</a><a href="#finalproject">6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</a><a href="#ex">7. 10 bài tập cuối chương (tự học bổ sung)</a><a href="#review">8. Tổng kết và tự đánh giá</a></nav><main><section id="intro"><h2>1. Mục tiêu và chuẩn bị (30 phút)</h2><p>CLI (Command-Line Interface) là giao diện dòng lệnh: người dùng nhập lệnh và tham số ngay khi khởi động chương trình, thay vì phải trả lời từng câu hỏi bằng input(). Sau chương này, bạn có thể xây dựng ứng dụng nhiều lệnh, tổ chức mã thành module, lưu cấu hình và nhật ký, viết kiểm thử tự động và tài liệu sử dụng.</p><ol><li>Cài Python 3.11 trở lên và VS Code.</li><li>Tạo thư mục CHUONG_8_THUC_HANH; mở bằng File → Open Folder trong VS Code.</li><li>Chọn Terminal → New Terminal; kiểm tra thư mục hiện tại bằng lệnh cd trên CMD hoặc pwd trên PowerShell.</li><li>Kiểm tra phiên bản Python; nếu python không hoạt động trên Windows, thay bằng py trong các lệnh tương ứng.</li></ol><pre><code>python --version
 python -m pip --version</code></pre><p>Các ví dụ dùng thư viện chuẩn, ngoại trừ pytest, python-dotenv và PyYAML. Tạo môi trường ảo để các thư viện không ảnh hưởng dự án khác:</p><pre><code>python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 # Windows CMD: .venv\Scripts\activate.bat
 python -m pip install pytest python-dotenv PyYAML</code></pre><p>Nếu PowerShell chặn kích hoạt, dùng CMD hoặc gọi trực tiếp .venv\Scripts\python.exe thay cho python. Các bài dùng thư viện chuẩn vẫn chạy mà không cần cài thêm gói. Không đặt tên file là argparse.py, logging.py, unittest.py, pytest.py hoặc yaml.py vì sẽ che khuất thư viện thật.</p></section><section id="cli"><h2>2. argparse – tham số và lệnh con (150 phút)</h2><p>argparse là module chuẩn phân tích đối số dòng lệnh. Argument (đối số) là dữ liệu người dùng truyền khi chạy; option (tùy chọn) thường bắt đầu bằng dấu gạch ngang. Parser (bộ phân tích) chuyển chuỗi đối số thành đối tượng Namespace chứa các thuộc tính đã định nghĩa.</p><h3>2.1. Tham số vị trí (positional argument)</h3><p>Tạo tệp <b>01_chao.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
 # Tạo bộ phân tích lệnh và mô tả chương trình
-bo_doc = argparse.ArgumentParser(description=&quot;Chào sinh viên&quot;)
+bo_doc = argparse.ArgumentParser(description="Chào sinh viên")
 # ho_ten là đối số bắt buộc theo vị trí
-bo_doc.add_argument(&quot;ho_ten&quot;, help=&quot;Họ và tên sinh viên&quot;)
+bo_doc.add_argument("ho_ten", help="Họ và tên sinh viên")
 # Đọc đối số từ Terminal
 tham_so = bo_doc.parse_args()
-print(f&quot;Xin chào {tham_so.ho_ten}!&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 01_chao.py &quot;Nguyễn Văn An&quot;</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Xin chào Nguyễn Văn An!</code></pre><p>Dấu ngoặc kép giữ cả họ tên thành một đối số. parse_args() tự lấy dữ liệu từ dòng lệnh. Chạy thiếu họ tên sẽ báo lỗi; chạy với --help sẽ hiển thị hướng dẫn và không thực hiện phần in lời chào.</p><pre><code>python 01_chao.py --help
+print(f"Xin chào {tham_so.ho_ten}!")</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 01_chao.py "Nguyễn Văn An"</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Xin chào Nguyễn Văn An!</code></pre><p>Dấu ngoặc kép giữ cả họ tên thành một đối số. parse_args() tự lấy dữ liệu từ dòng lệnh. Chạy thiếu họ tên sẽ báo lỗi; chạy với --help sẽ hiển thị hướng dẫn và không thực hiện phần in lời chào.</p><pre><code>python 01_chao.py --help
 python 01_chao.py</code></pre><h3>2.2. Tùy chọn, kiểu dữ liệu, giá trị mặc định</h3><p>Tạo tệp <b>02_diem.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
-bo_doc = argparse.ArgumentParser(description=&quot;Tính điểm tổng kết&quot;)
-bo_doc.add_argument(&quot;--giuaky&quot;, type=float, required=True)
-bo_doc.add_argument(&quot;--cuoiky&quot;, type=float, required=True)
-bo_doc.add_argument(&quot;--tyle&quot;, type=float, default=0.4,
-                    help=&quot;Tỷ trọng giữa kỳ, mặc định 0.4&quot;)
+bo_doc = argparse.ArgumentParser(description="Tính điểm tổng kết")
+bo_doc.add_argument("--giuaky", type=float, required=True)
+bo_doc.add_argument("--cuoiky", type=float, required=True)
+bo_doc.add_argument("--tyle", type=float, default=0.4,
+                    help="Tỷ trọng giữa kỳ, mặc định 0.4")
 a = bo_doc.parse_args()
 # Kiểm tra điều kiện nghiệp vụ sau khi chuyển kiểu
 if not (0 &lt;= a.giuaky &lt;= 10 and 0 &lt;= a.cuoiky &lt;= 10):
-    bo_doc.error(&quot;Điểm phải từ 0 đến 10&quot;)
+    bo_doc.error("Điểm phải từ 0 đến 10")
 if not 0 &lt;= a.tyle &lt;= 1:
-    bo_doc.error(&quot;Tỷ trọng phải từ 0 đến 1&quot;)
-print(f&quot;Tổng kết: {a.giuaky*a.tyle + a.cuoiky*(1-a.tyle):.2f}&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 02_diem.py --giuaky 8 --cuoiky 9</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Tổng kết: 8.60</code></pre><p>type=float chuyển chuỗi thành số; required=True buộc người dùng nhập tùy chọn; default áp dụng khi bỏ qua tùy chọn. parser.error() in thông báo và thoát với mã 2. Thử --giuaky abc, --giuaky 12 hoặc bỏ --cuoiky để quan sát ba lỗi khác nhau.</p><h3>2.3. Cờ bật/tắt, choices, nargs và bí danh</h3><p>Tạo tệp <b>03_loc.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
-p = argparse.ArgumentParser(description=&quot;Lọc danh sách điểm&quot;)
-p.add_argument(&quot;diem&quot;, nargs=&quot;+&quot;, type=float,
-               help=&quot;Một hoặc nhiều điểm&quot;)
-p.add_argument(&quot;-m&quot;, &quot;--muc&quot;, type=float, default=5)
-p.add_argument(&quot;--kieu&quot;, choices=[&quot;dat&quot;, &quot;chuadat&quot;], default=&quot;dat&quot;)
-p.add_argument(&quot;-v&quot;, &quot;--verbose&quot;, action=&quot;store_true&quot;)
+    bo_doc.error("Tỷ trọng phải từ 0 đến 1")
+print(f"Tổng kết: {a.giuaky*a.tyle + a.cuoiky*(1-a.tyle):.2f}")</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 02_diem.py --giuaky 8 --cuoiky 9</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Tổng kết: 8.60</code></pre><p>type=float chuyển chuỗi thành số; required=True buộc người dùng nhập tùy chọn; default áp dụng khi bỏ qua tùy chọn. parser.error() in thông báo và thoát với mã 2. Thử --giuaky abc, --giuaky 12 hoặc bỏ --cuoiky để quan sát ba lỗi khác nhau.</p><h3>2.3. Cờ bật/tắt, choices, nargs và bí danh</h3><p>Tạo tệp <b>03_loc.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
+p = argparse.ArgumentParser(description="Lọc danh sách điểm")
+p.add_argument("diem", nargs="+", type=float,
+               help="Một hoặc nhiều điểm")
+p.add_argument("-m", "--muc", type=float, default=5)
+p.add_argument("--kieu", choices=["dat", "chuadat"], default="dat")
+p.add_argument("-v", "--verbose", action="store_true")
 a = p.parse_args()
 if not all(0 &lt;= d &lt;= 10 for d in a.diem) or not 0 &lt;= a.muc &lt;= 10:
-    p.error(&quot;Điểm và mức phải từ 0 đến 10&quot;)
-ket_qua = [d for d in a.diem if (d &gt;= a.muc) == (a.kieu == &quot;dat&quot;)]
+    p.error("Điểm và mức phải từ 0 đến 10")
+ket_qua = [d for d in a.diem if (d &gt;= a.muc) == (a.kieu == "dat")]
 if a.verbose:
-    print(f&quot;Mức lọc: {a.muc}; loại: {a.kieu}&quot;)
+    print(f"Mức lọc: {a.muc}; loại: {a.kieu}")
 print(ket_qua)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 03_loc.py 3 5 8 9 -m 6 -v</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Mức lọc: 6.0; loại: dat
 [8.0, 9.0]</code></pre><p>nargs="+" yêu cầu ít nhất một giá trị; "*" cho phép không có giá trị; "?" cho phép tối đa một. choices giới hạn lựa chọn. store_true tạo cờ Boolean, mặc định False; không viết --verbose True. -m và --muc là hai tên của cùng tùy chọn.</p><h3>2.4. Sub-command – lệnh con và help riêng</h3><p>Tạo tệp <b>04_may_tinh.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
 
@@ -45,19 +46,63 @@ def tinh_cong(a):
 def tinh_nhan(a):
     print(a.x * a.y)
 
-p = argparse.ArgumentParser(description=&quot;Máy tính CLI&quot;)
+p = argparse.ArgumentParser(description="Máy tính CLI")
 # dest lưu tên lệnh; required bắt buộc chọn lệnh con
-lenh = p.add_subparsers(dest=&quot;lenh&quot;, required=True)
-for ten, ham in [(&quot;cong&quot;, tinh_cong), (&quot;nhan&quot;, tinh_nhan)]:
-    con = lenh.add_parser(ten, help=f&quot;Phép {ten}&quot;)
-    con.add_argument(&quot;x&quot;, type=float)
-    con.add_argument(&quot;y&quot;, type=float)
+lenh = p.add_subparsers(dest="lenh", required=True)
+for ten, ham in [("cong", tinh_cong), ("nhan", tinh_nhan)]:
+    con = lenh.add_parser(ten, help=f"Phép {ten}")
+    con.add_argument("x", type=float)
+    con.add_argument("y", type=float)
     # Gắn hàm xử lý tương ứng cho lệnh con
     con.set_defaults(xu_ly=ham)
 a = p.parse_args()
 a.xu_ly(a)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 04_may_tinh.py cong 3 4
 python 04_may_tinh.py nhan 3 4</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>7.0
-12.0</code></pre><p>add_subparsers tạo nhóm lệnh con; add_parser khai báo từng lệnh; set_defaults gắn hàm xử lý để không cần chuỗi if/elif dài. Dùng python 04_may_tinh.py --help hoặc python 04_may_tinh.py cong --help. Tùy chọn thuộc lệnh con thường đặt sau tên lệnh con.</p><article class="exercise"><h3>Thực hành 2.1 – Tính học phí</h3><p><b>Yêu cầu:</b> Nhận số tiết, đơn giá và tùy chọn giảm giá phần trăm; in học phí sau giảm.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Xác định hai đối số bắt buộc và một tùy chọn mặc định 0.</li><li>Chuyển kiểu số; kiểm tra số tiết dương, đơn giá không âm, giảm giá từ 0 đến 100.</li><li>Tính tích rồi trừ phần giảm; định dạng tiền.</li></ol><p><b>Cách kiểm tra:</b> Tạo hocphi.py; chạy python hocphi.py 10 50000 --giam 20</p><p><b>Kết quả mong đợi:</b></p><pre><code>400000 đồng</code></pre><p><b>Lưu ý:</b> Không dùng input() thay cho đối số CLI.</p></article><article class="exercise"><h3>Thực hành 2.2 – Lệnh con chuyển đổi</h3><p><b>Yêu cầu:</b> Tạo hai lệnh km-m và m-km.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo parser cha và hai parser con.</li><li>Mỗi lệnh nhận một số không âm.</li><li>Gắn hàm chuyển đổi và hiển thị đơn vị.</li></ol><p><b>Cách kiểm tra:</b> python doidonvi.py km-m 2.5; thử --help</p><p><b>Kết quả mong đợi:</b></p><pre><code>2500 m</code></pre><p><b>Lưu ý:</b> Kiểm tra số âm và thiếu tham số.</p></article></section><section id="project"><h2>3. Cấu trúc dự án và import (90 phút)</h2><p>Module là một file Python; package là nhóm module. Tách phần xử lý nghiệp vụ khỏi giao diện CLI giúp tái sử dụng và kiểm thử mà không cần nhập lệnh. Import tuyệt đối bắt đầu từ tên package; import tương đối dùng dấu chấm chỉ package hiện tại hoặc cha.</p><pre><code>CHUONG_8_THUC_HANH/
+12.0</code></pre><p>add_subparsers tạo nhóm lệnh con; add_parser khai báo từng lệnh; set_defaults gắn hàm xử lý để không cần chuỗi if/elif dài. Dùng python 04_may_tinh.py --help hoặc python 04_may_tinh.py cong --help. Tùy chọn thuộc lệnh con thường đặt sau tên lệnh con.</p><article class="exercise"><h3>Thực hành 2.1 – Tính học phí</h3><p><b>Yêu cầu:</b> Nhận số tiết, đơn giá và tùy chọn giảm giá phần trăm; in học phí sau giảm.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Xác định hai đối số bắt buộc và một tùy chọn mặc định 0.</li><li>Chuyển kiểu số; kiểm tra số tiết dương, đơn giá không âm, giảm giá từ 0 đến 100.</li><li>Tính tích rồi trừ phần giảm; định dạng tiền.</li></ol><p><b>Cách kiểm tra:</b> Tạo hocphi.py; chạy python hocphi.py 10 50000 --giam 20</p><p><b>Kết quả mong đợi:</b></p><pre><code>400000 đồng</code></pre><p><b>Lưu ý:</b> Không dùng input() thay cho đối số CLI.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục TH_21; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>TH_21/
+  hocphi.py</code></pre><p>Bước 2 — Viết mã nguồn: Khai báo hàm tính trước, sau đó tạo parser. Thử thay mức giảm bằng 0 và 100 để đối chiếu.</p><h4>hocphi.py</h4><pre><code>import math
+
+def tinh_hoc_phi(so_tiet, don_gia, giam=0):
+    # Kiểm tra dữ liệu trước khi tính tiền
+    if so_tiet &lt;= 0 or not math.isfinite(don_gia) or don_gia &lt; 0 or not 0 &lt;= giam &lt;= 100:
+        raise ValueError("Dữ liệu không hợp lệ")
+    return so_tiet * don_gia * (1 - giam / 100)
+
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description="Tính học phí")
+    parser.add_argument("so_tiet", type=int)
+    parser.add_argument("don_gia", type=float)
+    parser.add_argument("--giam", type=float, default=0)
+    args = parser.parse_args()
+    try:
+        print(f"{tinh_hoc_phi(args.so_tiet, args.don_gia, args.giam):.0f} đồng")
+    except ValueError as loi:
+        parser.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong TH_21. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python hocphi.py --help
+python hocphi.py 10 50000 --giam 20</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>400000 đồng</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Thực hành 2.2 – Lệnh con chuyển đổi</h3><p><b>Yêu cầu:</b> Tạo hai lệnh km-m và m-km.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo parser cha và hai parser con.</li><li>Mỗi lệnh nhận một số không âm.</li><li>Gắn hàm chuyển đổi và hiển thị đơn vị.</li></ol><p><b>Cách kiểm tra:</b> python doidonvi.py km-m 2.5; thử --help</p><p><b>Kết quả mong đợi:</b></p><pre><code>2500 m</code></pre><p><b>Lưu ý:</b> Kiểm tra số âm và thiếu tham số.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục TH_22; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>TH_22/
+  doidonvi.py</code></pre><p>Bước 2 — Viết mã nguồn: Tạo parser cha, hai parser con rồi chọn phép tính theo tên lệnh.</p><h4>doidonvi.py</h4><pre><code>import argparse
+import math
+
+parser = argparse.ArgumentParser(description="Đổi đơn vị")
+lenh = parser.add_subparsers(dest="lenh", required=True)
+for ten in ("km-m", "m-km"):
+    con = lenh.add_parser(ten)
+    con.add_argument("so", type=float)
+a = parser.parse_args()
+if not math.isfinite(a.so) or a.so &lt; 0:
+    parser.error("Số phải hữu hạn và không âm")
+if a.lenh == "km-m":
+    print(f"{a.so * 1000:g} m")
+else:
+    print(f"{a.so / 1000:g} km")
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong TH_22. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python doidonvi.py --help
+python doidonvi.py km-m 2.5
+python doidonvi.py m-km 2500</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>2500 m
+2.5 km</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article></section><section id="project"><h2>3. Cấu trúc dự án và import (90 phút)</h2><p>Module là một file Python; package là nhóm module. Tách phần xử lý nghiệp vụ khỏi giao diện CLI giúp tái sử dụng và kiểm thử mà không cần nhập lệnh. Import tuyệt đối bắt đầu từ tên package; import tương đối dùng dấu chấm chỉ package hiện tại hoặc cha.</p><pre><code>CHUONG_8_THUC_HANH/
 ├── src/
 │   └── quanly/
 │       ├── __init__.py
@@ -70,61 +115,106 @@ python 04_may_tinh.py nhan 3 4</code></pre><p><b>Kết quả dự kiến:</b></p
 └── pyproject.toml</code></pre><p>Tạo đúng các thư mục và file. __init__.py có thể để trống; __main__.py là điểm khởi chạy khi dùng python -m quanly. src/ chứa mã ứng dụng, tests/ chứa kiểm thử, data/ chứa dữ liệu, logs/ chứa nhật ký. Không chạy trực tiếp cli.py nếu có import tương đối.</p><h3>src/quanly/__init__.py</h3><pre><code># File để trống</code></pre><h3>src/quanly/nghiepvu.py</h3><pre><code>import math
 
 def tinh_trung_binh(danh_sach):
-    &quot;&quot;&quot;Trả về trung bình của danh sách điểm hợp lệ.&quot;&quot;&quot;
+    """Trả về trung bình của danh sách điểm hợp lệ."""
     if not danh_sach:
-        raise ValueError(&quot;Danh sách rỗng&quot;)
+        raise ValueError("Danh sách rỗng")
     if any(not math.isfinite(d) or not 0 &lt;= d &lt;= 10 for d in danh_sach):
-        raise ValueError(&quot;Điểm phải từ 0 đến 10&quot;)
+        raise ValueError("Điểm phải từ 0 đến 10")
     return sum(danh_sach) / len(danh_sach)</code></pre><h3>src/quanly/cli.py</h3><pre><code>import argparse
 from .nghiepvu import tinh_trung_binh  # import tương đối
 
 def main():
-    p = argparse.ArgumentParser(description=&quot;Quản lý điểm&quot;)
-    p.add_argument(&quot;diem&quot;, nargs=&quot;+&quot;, type=float)
+    p = argparse.ArgumentParser(description="Quản lý điểm")
+    p.add_argument("diem", nargs="+", type=float)
     a = p.parse_args()
     try:
-        print(f&quot;Trung bình: {tinh_trung_binh(a.diem):.2f}&quot;)
+        print(f"Trung bình: {tinh_trung_binh(a.diem):.2f}")
     except ValueError as loi:
         p.error(str(loi))</code></pre><h3>src/quanly/__main__.py</h3><pre><code>from quanly.cli import main  # import tuyệt đối
 
-if __name__ == &quot;__main__&quot;:
+if __name__ == "__main__":
     main()</code></pre><h3>pyproject.toml</h3><pre><code>[build-system]
-requires = [&quot;setuptools&gt;=61&quot;]
-build-backend = &quot;setuptools.build_meta&quot;
+requires = ["setuptools&gt;=61"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = &quot;quanly-chuong8&quot;
-version = &quot;1.0.0&quot;
-requires-python = &quot;&gt;=3.11&quot;
+name = "quanly-chuong8"
+version = "1.0.0"
+requires-python = "&gt;=3.11"
 
 [tool.setuptools.packages.find]
-where = [&quot;src&quot;]</code></pre><p>Tại thư mục gốc dự án, cài package ở chế độ editable (sửa mã nguồn không cần cài lại):</p><pre><code>python -m pip install -e .
-python -m quanly 7 8 9</code></pre><pre><code>Trung bình: 8.00</code></pre><p>Nếu chưa cài package, có thể dùng lệnh cd src rồi python -m quanly 7 8 9. Trở về thư mục gốc trước các bài kiểm thử. ModuleNotFoundError thường do chưa cài package hoặc chạy sai môi trường Python; attempted relative import with no known parent package thường do chạy trực tiếp file bên trong package.</p><article class="exercise"><h3>Thực hành 3.1 – Tách module học phí</h3><p><b>Yêu cầu:</b> Tổ chức bài học phí thành package riêng.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo package trong src với module tính toán và module CLI.</li><li>Đưa hàm tính vào module nghiệp vụ, không đặt input hoặc print trong hàm.</li><li>Tạo __main__.py và cấu hình tìm package trong pyproject.toml.</li><li>Cài editable và chạy từ thư mục gốc.</li></ol><p><b>Cách kiểm tra:</b> python -m hocphi 10 50000 --giam 20</p><p><b>Kết quả mong đợi:</b></p><pre><code>400000 đồng</code></pre><p><b>Lưu ý:</b> Không tạo hai hàm trùng nhiệm vụ; kiểm tra import trước khi chạy.</p></article></section><section id="config"><h2>4. Logging và cấu hình (120 phút)</h2><p>Log là nhật ký sự kiện. DEBUG dùng khi phân tích chi tiết; INFO cho hoạt động bình thường; WARNING cho bất thường chưa nghiêm trọng; ERROR cho lỗi; CRITICAL cho lỗi nghiêm trọng. Ngưỡng INFO loại DEBUG. Không ghi mật khẩu, token hoặc dữ liệu cá nhân không cần thiết vào nhật ký.</p><h3>4.1. Ghi log ra tệp</h3><p>Tạo tệp <b>05_log.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import logging
+where = ["src"]</code></pre><p>Tại thư mục gốc dự án, cài package ở chế độ editable (sửa mã nguồn không cần cài lại):</p><pre><code>python -m pip install -e .
+python -m quanly 7 8 9</code></pre><pre><code>Trung bình: 8.00</code></pre><p>Nếu chưa cài package, có thể dùng lệnh cd src rồi python -m quanly 7 8 9. Trở về thư mục gốc trước các bài kiểm thử. ModuleNotFoundError thường do chưa cài package hoặc chạy sai môi trường Python; attempted relative import with no known parent package thường do chạy trực tiếp file bên trong package.</p><article class="exercise"><h3>Thực hành 3.1 – Tách module học phí</h3><p><b>Yêu cầu:</b> Tổ chức bài học phí thành package riêng.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo package trong src với module tính toán và module CLI.</li><li>Đưa hàm tính vào module nghiệp vụ, không đặt input hoặc print trong hàm.</li><li>Tạo __main__.py và cấu hình tìm package trong pyproject.toml.</li><li>Cài editable và chạy từ thư mục gốc.</li></ol><p><b>Cách kiểm tra:</b> python -m hocphi 10 50000 --giam 20</p><p><b>Kết quả mong đợi:</b></p><pre><code>400000 đồng</code></pre><p><b>Lưu ý:</b> Không tạo hai hàm trùng nhiệm vụ; kiểm tra import trước khi chạy.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục TH_31; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>TH_31/
+  src/hocphi/__init__.py
+  src/hocphi/nghiepvu.py
+  src/hocphi/cli.py
+  src/hocphi/__main__.py
+  pyproject.toml</code></pre><p>Bước 2 — Viết mã nguồn: Tạo đúng cây thư mục; hàm tính nằm trong nghiepvu.py, CLI gọi hàm đó. Cài package từ thư mục chứa pyproject.toml.</p><h4>src/hocphi/__init__.py</h4><pre><code># Đánh dấu package
+</code></pre><h4>src/hocphi/nghiepvu.py</h4><pre><code>import math
+
+def tinh_hoc_phi(so_tiet, don_gia, giam=0):
+    # Kiểm tra dữ liệu trước khi tính tiền
+    if so_tiet &lt;= 0 or not math.isfinite(don_gia) or don_gia &lt; 0 or not 0 &lt;= giam &lt;= 100:
+        raise ValueError("Dữ liệu không hợp lệ")
+    return so_tiet * don_gia * (1 - giam / 100)
+</code></pre><h4>src/hocphi/cli.py</h4><pre><code>from .nghiepvu import tinh_hoc_phi
+
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description="Tính học phí")
+    parser.add_argument("so_tiet", type=int)
+    parser.add_argument("don_gia", type=float)
+    parser.add_argument("--giam", type=float, default=0)
+    args = parser.parse_args()
+    try:
+        print(f"{tinh_hoc_phi(args.so_tiet, args.don_gia, args.giam):.0f} đồng")
+    except ValueError as loi:
+        parser.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>src/hocphi/__main__.py</h4><pre><code>from .cli import main
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>pyproject.toml</h4><pre><code>[build-system]
+requires = ["setuptools&gt;=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hocphi"
+version = "0.1.0"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong TH_31. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m pip install -e .
+python -m hocphi 10 50000 --giam 20</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>400000 đồng</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article></section><section id="config"><h2>4. Logging và cấu hình (120 phút)</h2><p>Log là nhật ký sự kiện. DEBUG dùng khi phân tích chi tiết; INFO cho hoạt động bình thường; WARNING cho bất thường chưa nghiêm trọng; ERROR cho lỗi; CRITICAL cho lỗi nghiêm trọng. Ngưỡng INFO loại DEBUG. Không ghi mật khẩu, token hoặc dữ liệu cá nhân không cần thiết vào nhật ký.</p><h3>4.1. Ghi log ra tệp</h3><p>Tạo tệp <b>05_log.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import logging
 from pathlib import Path
 
-Path(&quot;logs&quot;).mkdir(exist_ok=True)
-logging.basicConfig(filename=&quot;logs/ungdung.log&quot;, encoding=&quot;utf-8&quot;,
+Path("logs").mkdir(exist_ok=True)
+logging.basicConfig(filename="logs/ungdung.log", encoding="utf-8",
                     level=logging.INFO,
-                    format=&quot;%(asctime)s %(levelname)s %(name)s %(message)s&quot;)
+                    format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
-logger.debug(&quot;Chi tiết kiểm thử&quot;)
-logger.info(&quot;Bắt đầu chương trình&quot;)
-logger.warning(&quot;Dữ liệu mẫu chưa đầy đủ&quot;)
+logger.debug("Chi tiết kiểm thử")
+logger.info("Bắt đầu chương trình")
+logger.warning("Dữ liệu mẫu chưa đầy đủ")
 try:
     ket_qua = 10 / 0
 except ZeroDivisionError:
-    logger.exception(&quot;Không thể chia cho 0&quot;)
-print(&quot;Đã ghi log&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 05_log.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Đã ghi log</code></pre><p>Mở logs/ungdung.log trong VS Code. Có INFO, WARNING, ERROR và traceback; không có DEBUG. logger.exception dùng trong except để ghi cả dấu vết lỗi. Mặc định file log ghi nối tiếp. basicConfig thường gọi một lần ở điểm khởi động, không gọi lặp ở từng module.</p><p>Handler là nơi nhận log (file hoặc terminal); formatter quy định hình thức; logger phát sự kiện. Muốn cả hai nơi, khai báo handlers=[logging.FileHandler(...), logging.StreamHandler()] trong basicConfig thay cho filename. Khi cần giới hạn kích thước log có thể tìm hiểu RotatingFileHandler.</p><h3>4.2. INI – cấu hình có nhóm</h3><p>Tạo tệp <b>06_ini.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>from configparser import ConfigParser
+    logger.exception("Không thể chia cho 0")
+print("Đã ghi log")</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 05_log.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Đã ghi log</code></pre><p>Mở logs/ungdung.log trong VS Code. Có INFO, WARNING, ERROR và traceback; không có DEBUG. logger.exception dùng trong except để ghi cả dấu vết lỗi. Mặc định file log ghi nối tiếp. basicConfig thường gọi một lần ở điểm khởi động, không gọi lặp ở từng module.</p><p>Handler là nơi nhận log (file hoặc terminal); formatter quy định hình thức; logger phát sự kiện. Muốn cả hai nơi, khai báo handlers=[logging.FileHandler(...), logging.StreamHandler()] trong basicConfig thay cho filename. Khi cần giới hạn kích thước log có thể tìm hiểu RotatingFileHandler.</p><h3>4.2. INI – cấu hình có nhóm</h3><p>Tạo tệp <b>06_ini.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>from configparser import ConfigParser
 from pathlib import Path
 
-tep = Path(&quot;config.ini&quot;)
+tep = Path("config.ini")
 if not tep.is_file():
-    raise SystemExit(&quot;Thiếu config.ini&quot;)
+    raise SystemExit("Thiếu config.ini")
 c = ConfigParser()
-c.read(tep, encoding=&quot;utf-8&quot;)
-print(c.get(&quot;app&quot;, &quot;ten&quot;))
-print(c.getfloat(&quot;app&quot;, &quot;muc_dat&quot;))
-print(c.getboolean(&quot;app&quot;, &quot;debug&quot;))</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 06_ini.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Quản lý điểm
+c.read(tep, encoding="utf-8")
+print(c.get("app", "ten"))
+print(c.getfloat("app", "muc_dat"))
+print(c.getboolean("app", "debug"))</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 06_ini.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Quản lý điểm
 5.0
 False</code></pre><p>ConfigParser thuộc thư viện chuẩn. getfloat/getboolean chuyển kiểu; get trả chuỗi. Tên section/key thiếu sẽ gây lỗi; có thể dùng fallback cho thiết lập tùy chọn.</p><p>Trước khi chạy 06_ini.py, tạo config.ini tại thư mục gốc với nội dung:</p><pre><code>[app]
 ten = Quản lý điểm
@@ -133,24 +223,65 @@ debug = false</code></pre><p>INI phù hợp cấu hình đơn giản. .env thư�
 from dotenv import load_dotenv
 
 load_dotenv()  # mặc định không ghi đè biến môi trường đã có
-muc = float(os.getenv(&quot;CH8_MUC_DAT&quot;, &quot;5&quot;))
-print(f&quot;Mức đạt: {muc}&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pip install python-dotenv
+muc = float(os.getenv("CH8_MUC_DAT", "5"))
+print(f"Mức đạt: {muc}")</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pip install python-dotenv
 python 07_env.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Mức đạt: 6.0 (nếu chưa có biến môi trường cùng tên)</code></pre><p>Tạo .env với CH8_MUC_DAT=6 trước khi chạy. Không đưa .env chứa thông tin bí mật lên Git. os.getenv trả chuỗi hoặc giá trị mặc định; chuyển kiểu và kiểm tra dữ liệu trước khi dùng.</p><pre><code>CH8_MUC_DAT=6</code></pre><h3>4.4. YAML – cấu hình lồng nhau</h3><p>Tạo tệp <b>08_yaml.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import yaml
-with open(&quot;config.yaml&quot;, encoding=&quot;utf-8&quot;) as tep:
+with open("config.yaml", encoding="utf-8") as tep:
     c = yaml.safe_load(tep)
-print(c[&quot;app&quot;][&quot;ten&quot;])
-print(c[&quot;app&quot;][&quot;muc_dat&quot;])</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pip install PyYAML
+print(c["app"]["ten"])
+print(c["app"]["muc_dat"])</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pip install PyYAML
 python 08_yaml.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Quản lý điểm
 5</code></pre><p>Tạo config.yaml như bên dưới trước khi chạy. YAML dùng thụt lề bằng dấu cách; không dùng tab. safe_load tránh việc dựng đối tượng Python tùy ý từ dữ liệu YAML; vẫn cần kiểm tra cấu trúc và kiểu dữ liệu.</p><pre><code>app:
   ten: Quản lý điểm
   muc_dat: 5
-  debug: false</code></pre><p>Thứ tự ưu tiên cấu hình đề xuất: đối số CLI được cung cấp → biến môi trường → file cấu hình → giá trị mặc định. Phải tự triển khai thứ tự này; argparse không tự đọc INI, YAML hoặc .env.</p><article class="exercise"><h3>Thực hành 4.1 – Nhật ký kiểm tra điểm</h3><p><b>Yêu cầu:</b> Nhập điểm qua CLI; ghi INFO nếu hợp lệ, ERROR nếu ngoài khoảng.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo thư mục logs và cấu hình định dạng thời gian, cấp độ, thông báo.</li><li>Phân tích tham số và kiểm tra điểm từ 0 đến 10.</li><li>Ghi nhật ký đúng cấp độ và hiển thị thông báo.</li></ol><p><b>Cách kiểm tra:</b> python diem_log.py 8; python diem_log.py 15</p><p><b>Kết quả mong đợi:</b></p><pre><code>INFO: Điểm hợp lệ
-ERROR: Điểm không hợp lệ</code></pre><p><b>Lưu ý:</b> Không ghi đè file log mỗi lần chạy.</p></article><article class="exercise"><h3>Thực hành 4.2 – Cấu hình mức đạt</h3><p><b>Yêu cầu:</b> Đọc mức đạt từ INI, cho phép tùy chọn CLI ghi đè.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo INI có section app và muc_dat=5.</li><li>Đọc và chuyển sang số; kiểm tra giới hạn.</li><li>Để mặc định tùy chọn CLI là None để nhận biết có truyền hay không.</li><li>Chọn giá trị CLI nếu được truyền, nếu không dùng INI.</li></ol><p><b>Cách kiểm tra:</b> python locdiem.py 5 6 8 --muc 7</p><p><b>Kết quả mong đợi:</b></p><pre><code>8</code></pre><p><b>Lưu ý:</b> Không nhầm chuỗi 5 với số 5.</p></article></section><section id="tests"><h2>5. Kiểm thử unittest và pytest (120 phút)</h2><p>Kiểm thử tự động so sánh hành vi thực tế với kỳ vọng. Unit test kiểm tra đơn vị nhỏ như hàm; integration test kiểm tra nhiều thành phần phối hợp. Mô hình AAA: Arrange (chuẩn bị), Act (thực hiện), Assert (xác nhận). Nên kiểm thử dữ liệu đúng, biên, rỗng và sai. Test độc lập, không phụ thuộc thứ tự chạy hoặc dữ liệu cá nhân.</p><h3>5.1. assert và kiểm thử đơn giản</h3><p>Tạo tệp <b>09_assert.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>def cong(a, b):
+  debug: false</code></pre><p>Thứ tự ưu tiên cấu hình đề xuất: đối số CLI được cung cấp → biến môi trường → file cấu hình → giá trị mặc định. Phải tự triển khai thứ tự này; argparse không tự đọc INI, YAML hoặc .env.</p><article class="exercise"><h3>Thực hành 4.1 – Nhật ký kiểm tra điểm</h3><p><b>Yêu cầu:</b> Nhập điểm qua CLI; ghi INFO nếu hợp lệ, ERROR nếu ngoài khoảng.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo thư mục logs và cấu hình định dạng thời gian, cấp độ, thông báo.</li><li>Phân tích tham số và kiểm tra điểm từ 0 đến 10.</li><li>Ghi nhật ký đúng cấp độ và hiển thị thông báo.</li></ol><p><b>Cách kiểm tra:</b> python diem_log.py 8; python diem_log.py 15</p><p><b>Kết quả mong đợi:</b></p><pre><code>INFO: Điểm hợp lệ
+ERROR: Điểm không hợp lệ</code></pre><p><b>Lưu ý:</b> Không ghi đè file log mỗi lần chạy.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục TH_41; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>TH_41/
+  diem_log.py</code></pre><p>Bước 2 — Viết mã nguồn: Chạy hai lần rồi mở logs/diem.log; mỗi lần chạy thêm một dòng có thời gian.</p><h4>diem_log.py</h4><pre><code>import argparse
+import logging
+from pathlib import Path
+
+Path("logs").mkdir(exist_ok=True)
+logging.basicConfig(filename="logs/diem.log", level=logging.INFO,
+                    format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
+p = argparse.ArgumentParser()
+p.add_argument("diem", type=float)
+a = p.parse_args()
+if 0 &lt;= a.diem &lt;= 10:
+    logging.info("Điểm hợp lệ")
+    print("INFO: Điểm hợp lệ")
+else:
+    logging.error("Điểm không hợp lệ")
+    print("ERROR: Điểm không hợp lệ")
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong TH_41. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python diem_log.py 8
+python diem_log.py 15</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>INFO: Điểm hợp lệ
+ERROR: Điểm không hợp lệ</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Thực hành 4.2 – Cấu hình mức đạt</h3><p><b>Yêu cầu:</b> Đọc mức đạt từ INI, cho phép tùy chọn CLI ghi đè.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo INI có section app và muc_dat=5.</li><li>Đọc và chuyển sang số; kiểm tra giới hạn.</li><li>Để mặc định tùy chọn CLI là None để nhận biết có truyền hay không.</li><li>Chọn giá trị CLI nếu được truyền, nếu không dùng INI.</li></ol><p><b>Cách kiểm tra:</b> python locdiem.py 5 6 8 --muc 7</p><p><b>Kết quả mong đợi:</b></p><pre><code>8</code></pre><p><b>Lưu ý:</b> Không nhầm chuỗi 5 với số 5.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục TH_42; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>TH_42/
+  config.ini
+  locdiem.py</code></pre><p>Bước 2 — Viết mã nguồn: Tạo INI trước, sau đó viết Python. Tham số CLI được ưu tiên hơn INI.</p><h4>config.ini</h4><pre><code>[app]
+muc_dat = 5
+</code></pre><h4>locdiem.py</h4><pre><code>import argparse
+from configparser import ConfigParser
+
+p = argparse.ArgumentParser()
+p.add_argument("--muc", type=float)
+p.add_argument("diem", nargs="+", type=float)
+a = p.parse_args()
+c = ConfigParser()
+c.read("config.ini", encoding="utf-8")
+try:
+    muc = a.muc if a.muc is not None else c.getfloat("app", "muc_dat", fallback=5)
+    if not 0 &lt;= muc &lt;= 10:
+        raise ValueError("Mức đạt phải từ 0 đến 10")
+except ValueError as loi:
+    p.error(str(loi))
+print(" ".join(f"{d:g}" for d in a.diem if d &gt;= muc))
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong TH_42. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python locdiem.py 5 6 8 --muc 7
+python locdiem.py 5 6 8</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>8
+5 6 8</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article></section><section id="tests"><h2>5. Kiểm thử unittest và pytest (120 phút)</h2><p>Kiểm thử tự động so sánh hành vi thực tế với kỳ vọng. Unit test kiểm tra đơn vị nhỏ như hàm; integration test kiểm tra nhiều thành phần phối hợp. Mô hình AAA: Arrange (chuẩn bị), Act (thực hiện), Assert (xác nhận). Nên kiểm thử dữ liệu đúng, biên, rỗng và sai. Test độc lập, không phụ thuộc thứ tự chạy hoặc dữ liệu cá nhân.</p><h3>5.1. assert và kiểm thử đơn giản</h3><p>Tạo tệp <b>09_assert.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>def cong(a, b):
     return a + b
 
 assert cong(2, 3) == 5
 assert cong(-2, 2) == 0
-print(&quot;Hai kiểm tra đều đạt&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 09_assert.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Hai kiểm tra đều đạt</code></pre><p>assert biểu thức đúng thì chạy tiếp; sai thì phát sinh AssertionError. Thử đổi 5 thành 6. Không dùng assert để kiểm tra dữ liệu nghiệp vụ vì Python -O có thể bỏ qua assert.</p><h3>5.2. unittest – lớp kiểm thử</h3><p>Tạo tệp <b>tests/test_nghiepvu.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import unittest
+print("Hai kiểm tra đều đạt")</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 09_assert.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Hai kiểm tra đều đạt</code></pre><p>assert biểu thức đúng thì chạy tiếp; sai thì phát sinh AssertionError. Thử đổi 5 thành 6. Không dùng assert để kiểm tra dữ liệu nghiệp vụ vì Python -O có thể bỏ qua assert.</p><h3>5.2. unittest – lớp kiểm thử</h3><p>Tạo tệp <b>tests/test_nghiepvu.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import unittest
 from quanly.nghiepvu import tinh_trung_binh
 
 class TestTrungBinh(unittest.TestCase):
@@ -168,11 +299,11 @@ class TestTrungBinh(unittest.TestCase):
         with self.assertRaises(ValueError):
             tinh_trung_binh([12])
 
-if __name__ == &quot;__main__&quot;:
+if __name__ == "__main__":
     unittest.main()</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m unittest discover -s tests -p test_nghiepvu.py -v</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>4 tests ... OK (thời gian chạy thay đổi)</code></pre><p>Cần cài package ở mục 3 trước. TestCase là lớp cơ sở; phương thức bắt đầu bằng test_ được tự phát hiện. assertEqual so sánh bằng nhau; assertAlmostEqual phù hợp số thực; assertRaises xác nhận đúng ngoại lệ. setUp dùng chuẩn bị lại dữ liệu trước mỗi test, tearDown dùng dọn dẹp.</p><h3>5.3. pytest – hàm kiểm thử và tham số hóa</h3><p>Tạo tệp <b>tests/test_pytest_diem.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import pytest
 from quanly.nghiepvu import tinh_trung_binh
 
-@pytest.mark.parametrize(&quot;diem, mong_doi&quot;, [
+@pytest.mark.parametrize("diem, mong_doi", [
     ([7, 8, 9], 8),
     ([0, 10], 5),
     ([8], 8),
@@ -192,28 +323,643 @@ import sys
 
 def test_file_tam(tmp_path):
     # tmp_path là thư mục riêng do pytest cấp
-    tep = tmp_path / &quot;diem.txt&quot;
-    tep.write_text(&quot;8\n9\n&quot;, encoding=&quot;utf-8&quot;)
-    assert tep.read_text(encoding=&quot;utf-8&quot;).splitlines() == [&quot;8&quot;, &quot;9&quot;]
+    tep = tmp_path / "diem.txt"
+    tep.write_text("8\n9\n", encoding="utf-8")
+    assert tep.read_text(encoding="utf-8").splitlines() == ["8", "9"]
 
 def test_cli():
-    kq = subprocess.run([sys.executable, &quot;-m&quot;, &quot;quanly&quot;, &quot;7&quot;, &quot;9&quot;],
-                        capture_output=True, text=True, encoding=&quot;utf-8&quot;,
-                        env={**__import__(&quot;os&quot;).environ, &quot;PYTHONIOENCODING&quot;: &quot;utf-8&quot;},
+    kq = subprocess.run([sys.executable, "-m", "quanly", "7", "9"],
+                        capture_output=True, text=True, encoding="utf-8",
+                        env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"},
                         timeout=5)
     assert kq.returncode == 0
-    assert &quot;8.00&quot; in kq.stdout</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pytest tests/test_ungdung.py -q</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>2 passed</code></pre><p>tmp_path là fixture (dữ liệu/tài nguyên chuẩn bị cho test), tránh ghi vào dữ liệu thật. subprocess kiểm tra chương trình như người dùng thực tế; returncode 0 là thành công, stdout là đầu ra chuẩn, stderr là luồng lỗi. Kiểm tra CLI sai tham số cũng cần xác nhận mã thoát khác 0.</p><article class="exercise"><h3>Thực hành 5.1 – Kiểm thử hàm học phí</h3><p><b>Yêu cầu:</b> Viết unittest cho hàm tính học phí của mục 3.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Chuẩn bị ca bình thường, giảm 0%, giảm 100%, số tiết âm.</li><li>Dùng assertEqual hoặc assertAlmostEqual cho kết quả.</li><li>Dùng assertRaises cho lỗi nghiệp vụ.</li></ol><p><b>Cách kiểm tra:</b> python -m unittest discover -s tests -p test_hocphi.py -v</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 tests, OK</code></pre><p><b>Lưu ý:</b> Không tính lại kết quả kỳ vọng bằng chính hàm đang kiểm thử.</p></article><article class="exercise"><h3>Thực hành 5.2 – Kiểm thử bằng pytest</h3><p><b>Yêu cầu:</b> Viết test tham số hóa cho hàm xếp loại đạt/chưa đạt.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Chọn điểm 0, 4.99, 5, 10 và điểm ngoài khoảng.</li><li>Khai báo kết quả kỳ vọng tương ứng.</li><li>Tách test ngoại lệ khỏi test bình thường.</li></ol><p><b>Cách kiểm tra:</b> python -m pytest tests/test_xeploai.py -q</p><p><b>Kết quả mong đợi:</b></p><pre><code>5 passed (nếu tạo 5 ca)</code></pre><p><b>Lưu ý:</b> Chú ý điểm đúng bằng mức đạt.</p></article></section><section id="finalproject"><h2>6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</h2><p>Ứng dụng quản lý điểm CLI: thêm sinh viên, liệt kê, thống kê. Dữ liệu CSV lưu giữa các lần chạy; cấu hình INI đặt mức đạt; log ghi hoạt động; kiểm thử hàm nghiệp vụ. Dự án sau mở rộng cấu trúc mục 3, không thay thế các ví dụ trước.</p><article class="exercise"><h3>Dự án: Quản lý điểm sinh viên</h3><p><b>Yêu cầu:</b> Tạo package qlsv trong src. Hỗ trợ lệnh them, danhsach, thongke; dữ liệu gồm mã, họ tên, điểm.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo module nghiepvu.py kiểm tra mã không rỗng, điểm hữu hạn từ 0 đến 10 và mã không trùng.</li><li>Tạo module luutru.py đọc CSV bằng DictReader và ghi nối bằng DictWriter; nếu chưa có file thì tạo thư mục và tiêu đề.</li><li>Tạo module cauhinh.py đọc config.ini; đặt mức đạt mặc định 5 và đường dẫn dữ liệu rõ ràng.</li><li>Tạo module cli.py khai báo ba lệnh con và nối các hàm xử lý.</li><li>Tạo __main__.py; cấu hình log tại main, bắt lỗi dữ liệu hoặc lỗi tệp và báo mã thoát khác 0.</li><li>Viết unittest hoặc pytest cho dữ liệu hợp lệ, điểm sai, mã trùng và danh sách rỗng; dùng thư mục tạm để kiểm thử lưu trữ.</li><li>Viết README.md ghi điều kiện cài đặt, lệnh cài, cú pháp từng lệnh, ví dụ và cách chạy test.</li></ol><p><b>Cách kiểm tra:</b> Sau khi cài package, chạy python -m qlsv them SV01 "Nguyễn Văn An" 8; python -m qlsv danhsach; python -m qlsv thongke</p><p><b>Kết quả mong đợi:</b></p><pre><code>SV01 | Nguyễn Văn An | 8.00
+    assert "8.00" in kq.stdout</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pytest tests/test_ungdung.py -q</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>2 passed</code></pre><p>tmp_path là fixture (dữ liệu/tài nguyên chuẩn bị cho test), tránh ghi vào dữ liệu thật. subprocess kiểm tra chương trình như người dùng thực tế; returncode 0 là thành công, stdout là đầu ra chuẩn, stderr là luồng lỗi. Kiểm tra CLI sai tham số cũng cần xác nhận mã thoát khác 0.</p><article class="exercise"><h3>Thực hành 5.1 – Kiểm thử hàm học phí</h3><p><b>Yêu cầu:</b> Viết unittest cho hàm tính học phí của mục 3.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Chuẩn bị ca bình thường, giảm 0%, giảm 100%, số tiết âm.</li><li>Dùng assertEqual hoặc assertAlmostEqual cho kết quả.</li><li>Dùng assertRaises cho lỗi nghiệp vụ.</li></ol><p><b>Cách kiểm tra:</b> python -m unittest discover -s tests -p test_hocphi.py -v</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 tests, OK</code></pre><p><b>Lưu ý:</b> Không tính lại kết quả kỳ vọng bằng chính hàm đang kiểm thử.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục TH_51; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>TH_51/
+  src/hocphi/__init__.py
+  src/hocphi/nghiepvu.py
+  src/hocphi/cli.py
+  src/hocphi/__main__.py
+  pyproject.toml
+  tests/test_hocphi.py</code></pre><p>Bước 2 — Viết mã nguồn: Tạo test riêng, mỗi phương thức test kiểm tra một trường hợp. Đọc OK hoặc FAIL ở cuối.</p><h4>src/hocphi/__init__.py</h4><pre><code># Đánh dấu package
+</code></pre><h4>src/hocphi/nghiepvu.py</h4><pre><code>import math
+
+def tinh_hoc_phi(so_tiet, don_gia, giam=0):
+    # Kiểm tra dữ liệu trước khi tính tiền
+    if so_tiet &lt;= 0 or not math.isfinite(don_gia) or don_gia &lt; 0 or not 0 &lt;= giam &lt;= 100:
+        raise ValueError("Dữ liệu không hợp lệ")
+    return so_tiet * don_gia * (1 - giam / 100)
+</code></pre><h4>src/hocphi/cli.py</h4><pre><code>from .nghiepvu import tinh_hoc_phi
+
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description="Tính học phí")
+    parser.add_argument("so_tiet", type=int)
+    parser.add_argument("don_gia", type=float)
+    parser.add_argument("--giam", type=float, default=0)
+    args = parser.parse_args()
+    try:
+        print(f"{tinh_hoc_phi(args.so_tiet, args.don_gia, args.giam):.0f} đồng")
+    except ValueError as loi:
+        parser.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>src/hocphi/__main__.py</h4><pre><code>from .cli import main
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>pyproject.toml</h4><pre><code>[build-system]
+requires = ["setuptools&gt;=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hocphi"
+version = "0.1.0"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+</code></pre><h4>tests/test_hocphi.py</h4><pre><code>import unittest
+from hocphi.nghiepvu import tinh_hoc_phi
+
+class TestHocPhi(unittest.TestCase):
+    def test_giam_20(self):
+        self.assertAlmostEqual(tinh_hoc_phi(10, 50000, 20), 400000)
+    def test_khong_giam(self):
+        self.assertEqual(tinh_hoc_phi(10, 50000), 500000)
+    def test_giam_het(self):
+        self.assertEqual(tinh_hoc_phi(10, 50000, 100), 0)
+    def test_so_tiet_am(self):
+        with self.assertRaises(ValueError):
+            tinh_hoc_phi(-1, 50000)
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong TH_51. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m pip install -e .
+python -m unittest discover -s tests -p test_hocphi.py -v</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>Ran 4 tests ...
+OK</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Thực hành 5.2 – Kiểm thử bằng pytest</h3><p><b>Yêu cầu:</b> Viết test tham số hóa cho hàm xếp loại đạt/chưa đạt.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Chọn điểm 0, 4.99, 5, 10 và điểm ngoài khoảng.</li><li>Khai báo kết quả kỳ vọng tương ứng.</li><li>Tách test ngoại lệ khỏi test bình thường.</li></ol><p><b>Cách kiểm tra:</b> python -m pytest tests/test_xeploai.py -q</p><p><b>Kết quả mong đợi:</b></p><pre><code>5 passed (nếu tạo 5 ca)</code></pre><p><b>Lưu ý:</b> Chú ý điểm đúng bằng mức đạt.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục TH_52; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>TH_52/
+  xeploai.py
+  tests/test_xeploai.py</code></pre><p>Bước 2 — Viết mã nguồn: Viết hàm nghiệp vụ rồi file test; parametrize tạo bốn ca và một ca ngoại lệ.</p><h4>xeploai.py</h4><pre><code>def xep_loai(diem):
+    if not 0 &lt;= diem &lt;= 10:
+        raise ValueError("Điểm sai")
+    return "Đạt" if diem &gt;= 5 else "Chưa đạt"
+</code></pre><h4>tests/test_xeploai.py</h4><pre><code>import pytest
+from xeploai import xep_loai
+
+@pytest.mark.parametrize("diem, mong_doi", [(0, "Chưa đạt"), (4.99, "Chưa đạt"), (5, "Đạt"), (10, "Đạt")])
+def test_xep_loai(diem, mong_doi):
+    assert xep_loai(diem) == mong_doi
+
+def test_diem_sai():
+    with pytest.raises(ValueError):
+        xep_loai(11)
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong TH_52. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m pip install pytest
+python -m pytest tests/test_xeploai.py -q</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>5 passed</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article></section><section id="finalproject"><h2>6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</h2><p>Ứng dụng quản lý điểm CLI: thêm sinh viên, liệt kê, thống kê. Dữ liệu CSV lưu giữa các lần chạy; cấu hình INI đặt mức đạt; log ghi hoạt động; kiểm thử hàm nghiệp vụ. Dự án sau mở rộng cấu trúc mục 3, không thay thế các ví dụ trước.</p><p>Sản phẩm cuối cùng: một ứng dụng quản lý điểm chạy từ Terminal, có ba lệnh con, lưu dữ liệu lâu dài, tùy chỉnh mức đạt, nhật ký và 5 ca kiểm thử. Mở phần hướng dẫn bên dưới để tạo từng file. Đây là ứng dụng console, không phải giao diện đồ họa.</p><article class="exercise"><h3>Dự án: Quản lý điểm sinh viên</h3><p><b>Yêu cầu:</b> Tạo package qlsv trong src. Hỗ trợ lệnh them, danhsach, thongke; dữ liệu gồm mã, họ tên, điểm.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo module nghiepvu.py kiểm tra mã không rỗng, điểm hữu hạn từ 0 đến 10 và mã không trùng.</li><li>Tạo module luutru.py đọc CSV bằng DictReader và ghi nối bằng DictWriter; nếu chưa có file thì tạo thư mục và tiêu đề.</li><li>Tạo module cauhinh.py đọc config.ini; đặt mức đạt mặc định 5 và đường dẫn dữ liệu rõ ràng.</li><li>Tạo module cli.py khai báo ba lệnh con và nối các hàm xử lý.</li><li>Tạo __main__.py; cấu hình log tại main, bắt lỗi dữ liệu hoặc lỗi tệp và báo mã thoát khác 0.</li><li>Viết unittest hoặc pytest cho dữ liệu hợp lệ, điểm sai, mã trùng và danh sách rỗng; dùng thư mục tạm để kiểm thử lưu trữ.</li><li>Viết README.md ghi điều kiện cài đặt, lệnh cài, cú pháp từng lệnh, ví dụ và cách chạy test.</li></ol><p><b>Cách kiểm tra:</b> Sau khi cài package, chạy python -m qlsv them SV01 "Nguyễn Văn An" 8; python -m qlsv danhsach; python -m qlsv thongke</p><p><b>Kết quả mong đợi:</b></p><pre><code>SV01 | Nguyễn Văn An | 8.00
 Số sinh viên: 1
 Điểm trung bình: 8.00
-Số đạt: 1</code></pre><p><b>Lưu ý:</b> Kết quả trên giả định dữ liệu ban đầu rỗng. Không ghi điểm hoặc thông tin sinh viên thật trong bài mẫu.</p></article><h3>Mẫu nội dung README cho dự án</h3><pre><code>Tên ứng dụng: Quản lý điểm CLI
+Số đạt: 1</code></pre><p><b>Lưu ý:</b> Kết quả trên giả định dữ liệu ban đầu rỗng. Không ghi điểm hoặc thông tin sinh viên thật trong bài mẫu.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục DU_AN_QLSV; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>DU_AN_QLSV/
+  src/qlsv/__init__.py
+  src/qlsv/nghiepvu.py
+  src/qlsv/cli.py
+  src/qlsv/__main__.py
+  pyproject.toml
+  src/qlsv/luutru.py
+  src/qlsv/cauhinh.py
+  config.ini
+  tests/test_duan.py</code></pre><p>Bước 2 — Viết mã nguồn: Tạo lần lượt module nghiệp vụ, lưu trữ, cấu hình, CLI và điểm vào __main__.py. Tạo file cấu hình, cài package, chạy lệnh thêm trước lệnh thống kê. Dữ liệu lưu ở data/dulieu.csv, nhật ký ở logs/app.log. Thử thêm lại SV01 để kiểm tra lỗi trùng mã.</p><h4>src/qlsv/__init__.py</h4><pre><code># Đánh dấu package
+</code></pre><h4>src/qlsv/nghiepvu.py</h4><pre><code>import math
+
+def kiem_tra(du_lieu, danh_sach):
+    if not du_lieu["ma"].strip() or not du_lieu["ho_ten"].strip():
+        raise ValueError("Mã và họ tên không được rỗng")
+    if not 0 &lt;= du_lieu["diem"] &lt;= 10:
+        raise ValueError("Điểm phải từ 0 đến 10")
+    if any(sv["ma"] == du_lieu["ma"] for sv in danh_sach):
+        raise ValueError("Mã sinh viên đã tồn tại")
+
+def thong_ke(danh_sach, muc):
+    diem = [float(sv["diem"]) for sv in danh_sach]
+    return len(diem), sum(diem)/len(diem) if diem else 0, sum(d &gt;= muc for d in diem)
+</code></pre><h4>src/qlsv/cli.py</h4><pre><code>import argparse
+import logging
+from pathlib import Path
+from . import nghiepvu, luutru
+from .cauhinh import doc_cau_hinh
+
+def main():
+    # Khai báo các lệnh trước khi thực thi nghiệp vụ
+    p = argparse.ArgumentParser(description="Quản lý dữ liệu")
+    lenh = p.add_subparsers(dest="lenh", required=True)
+    t = lenh.add_parser("them", help="Thêm bản ghi")
+    t.add_argument("ma")
+    t.add_argument("ho_ten")
+    t.add_argument("diem", type=float)
+    lenh.add_parser("thongke")
+    lenh.add_parser("danhsach")
+    a = p.parse_args()
+    Path("logs").mkdir(exist_ok=True)
+    logging.basicConfig(filename="logs/app.log", level=logging.INFO,
+                        format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
+    try:
+        tep, muc = doc_cau_hinh()
+        danh_sach = luutru.doc(tep)
+        if a.lenh == "them":
+            du_lieu = {"ma": a.ma.strip(), "ho_ten": a.ho_ten.strip(), "diem": a.diem}
+            nghiepvu.kiem_tra(du_lieu, danh_sach)
+            luutru.them(tep, du_lieu)
+            logging.info("Thêm bản ghi thành công")
+            print("Đã lưu dữ liệu")
+        elif a.lenh == "danhsach":
+            if not danh_sach:
+                print("Chưa có dữ liệu")
+            for dong in danh_sach:
+                print(f"{dong['ma']} | {dong['ho_ten']} | {float(dong['diem']):.2f}")
+        else:
+            n, tb, dat = nghiepvu.thong_ke(danh_sach, muc)
+            print(f"Số sinh viên: {n}\nĐiểm trung bình: {tb:.2f}\nSố đạt: {dat}")
+    except (ValueError, OSError) as loi:
+        logging.error("Xử lý thất bại: %s", loi)
+        p.exit(1, f"Lỗi: {loi}\n")
+</code></pre><h4>src/qlsv/__main__.py</h4><pre><code>from .cli import main
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>pyproject.toml</h4><pre><code>[build-system]
+requires = ["setuptools&gt;=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qlsv"
+version = "0.1.0"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+</code></pre><h4>src/qlsv/luutru.py</h4><pre><code>import csv
+
+COT = ['ma', 'ho_ten', 'diem']
+
+def doc(tep):
+    if not tep.exists():
+        return []
+    with tep.open("r", newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+def them(tep, du_lieu):
+    tep.parent.mkdir(parents=True, exist_ok=True)
+    can_tieu_de = not tep.exists() or tep.stat().st_size == 0
+    with tep.open("a", newline="", encoding="utf-8-sig") as f:
+        ghi = csv.DictWriter(f, fieldnames=COT)
+        if can_tieu_de:
+            ghi.writeheader()
+        ghi.writerow(du_lieu)
+</code></pre><h4>src/qlsv/cauhinh.py</h4><pre><code>from pathlib import Path
+from configparser import ConfigParser
+
+def doc_cau_hinh():
+    c = ConfigParser()
+    c.read("config.ini", encoding="utf-8")
+    tep = Path(c.get("app", "tep", fallback="data/dulieu.csv"))
+    muc = c.getfloat("app", "muc_dat", fallback=5)
+    if not 0 &lt;= muc &lt;= 10:
+        raise ValueError("Mức đạt sai")
+    return tep, muc
+</code></pre><h4>config.ini</h4><pre><code>[app]
+tep = data/dulieu.csv
+muc_dat = 5
+</code></pre><h4>tests/test_duan.py</h4><pre><code>import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from qlsv import nghiepvu, luutru
+
+class TestDuAn(unittest.TestCase):
+    def test_thong_ke(self):
+        self.assertEqual(nghiepvu.thong_ke([{"diem": 8}], 5), (1, 8, 1))
+    def test_rong(self):
+        self.assertEqual(nghiepvu.thong_ke([], 5), (0, 0, 0))
+    def test_diem_sai(self):
+        with self.assertRaises(ValueError):
+            nghiepvu.kiem_tra({"ma":"SV01", "ho_ten":"An", "diem":11}, [])
+    def test_trung(self):
+        with self.assertRaises(ValueError):
+            nghiepvu.kiem_tra({"ma":"SV01", "ho_ten":"An", "diem":8}, [{"ma":"SV01"}])
+    def test_luu_doc(self):
+        with TemporaryDirectory() as thu_muc:
+            tep = Path(thu_muc) / "dulieu.csv"
+            self.assertEqual(luutru.doc(tep), [])
+            luutru.them(tep, {"ma":"SV01", "ho_ten":"An", "diem":8})
+            self.assertEqual(luutru.doc(tep)[0]["ma"], "SV01")
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong DU_AN_QLSV. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m pip install -e .
+python -m qlsv --help
+python -m qlsv them SV01 "Nguyễn Văn An" 8
+python -m qlsv danhsach
+python -m qlsv thongke
+python -m unittest discover -s tests -v</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>Đã lưu dữ liệu
+SV01 | Nguyễn Văn An | 8.00
+Số sinh viên: 1
+Điểm trung bình: 8.00
+Số đạt: 1
+Ran 5 tests ... OK</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><h3>Mẫu nội dung README cho dự án</h3><pre><code>Tên ứng dụng: Quản lý điểm CLI
 Yêu cầu: Python 3.11+
 Cài đặt: python -m pip install -e .
 Trợ giúp: python -m qlsv --help
-Thêm: python -m qlsv them SV01 &quot;Nguyễn Văn An&quot; 8
+Thêm: python -m qlsv them SV01 "Nguyễn Văn An" 8
 Liệt kê: python -m qlsv danhsach
 Thống kê: python -m qlsv thongke
 Kiểm thử: python -m pytest -q
 Dữ liệu: data/sinhvien.csv
-Nhật ký: logs/ungdung.log</code></pre></section><section id="ex"><h2>7. 10 bài tập cuối chương (tự học bổ sung)</h2><p>Các bài dưới đây chỉ có hướng dẫn giải, không có mã đáp án. Mỗi bài tạo file riêng hoặc package riêng; chạy từ thư mục gốc tương ứng. Hoàn thành theo thứ tự từ cơ bản đến tổng hợp.</p><article class="exercise"><h3>Bài 01 – Tính diện tích</h3><p><b>Yêu cầu:</b> Tạo dientich.py nhận chiều dài và chiều rộng; tùy chọn --donvi mặc định m.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Khai báo hai đối số float bắt buộc.</li><li>Kiểm tra cả hai số dương và hữu hạn.</li><li>Nhân hai số, hiển thị đơn vị bình phương.</li></ol><p><b>Cách kiểm tra:</b> python dientich.py 5 7</p><p><b>Kết quả mong đợi:</b></p><pre><code>35 m²</code></pre><p><b>Lưu ý:</b> Thử chiều rộng âm, thiếu đối số.</p></article><article class="exercise"><h3>Bài 02 – Tính tiền mua hàng</h3><p><b>Yêu cầu:</b> Tạo muahang.py nhận số lượng, đơn giá và --giam.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Chọn số lượng nguyên và đơn giá số thực.</li><li>Đặt giảm giá mặc định 0, giới hạn 0–100.</li><li>Tính thành tiền và số tiền sau giảm.</li></ol><p><b>Cách kiểm tra:</b> python muahang.py 4 15000 --giam 10</p><p><b>Kết quả mong đợi:</b></p><pre><code>54000 đồng</code></pre><p><b>Lưu ý:</b> Thử giảm 100% và 101%.</p></article><article class="exercise"><h3>Bài 03 – Lọc điểm</h3><p><b>Yêu cầu:</b> Tạo loc.py nhận nhiều điểm và --muc, --kieu dat/chuadat.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Khai báo nargs để nhận ít nhất một điểm.</li><li>Dùng choices giới hạn kiểu lọc.</li><li>Kiểm tra dữ liệu rồi lọc theo mức; in số lượng.</li></ol><p><b>Cách kiểm tra:</b> python loc.py 3 5 8 9 --muc 5 --kieu chuadat</p><p><b>Kết quả mong đợi:</b></p><pre><code>[3.0]
-Số lượng: 1</code></pre><p><b>Lưu ý:</b> Điểm bằng mức đạt không thuộc nhóm chưa đạt.</p></article><article class="exercise"><h3>Bài 04 – Quản lý công việc</h3><p><b>Yêu cầu:</b> Tạo congviec.py có lệnh them và xem, lưu congviec.txt.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo hai sub-command và hàm xử lý.</li><li>Lệnh them nhận tên công việc và ghi nối UTF-8.</li><li>Lệnh xem đọc từng dòng và đánh số; xử lý file chưa tồn tại.</li></ol><p><b>Cách kiểm tra:</b> python congviec.py them "Soạn báo cáo"; python congviec.py xem</p><p><b>Kết quả mong đợi:</b></p><pre><code>1. Soạn báo cáo</code></pre><p><b>Lưu ý:</b> Giả định file ban đầu rỗng; không dùng w khi thêm.</p></article><article class="exercise"><h3>Bài 05 – Tách package</h3><p><b>Yêu cầu:</b> Tạo package tinhluong trong src với hàm tính lương theo giờ và CLI.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tách hàm tính khỏi print và argparse.</li><li>Tạo __init__.py, __main__.py, cli.py và nghiepvu.py.</li><li>Cấu hình pyproject.toml, cài editable rồi chạy.</li></ol><p><b>Cách kiểm tra:</b> python -m tinhluong 20 50000</p><p><b>Kết quả mong đợi:</b></p><pre><code>1000000 đồng</code></pre><p><b>Lưu ý:</b> Không chạy trực tiếp cli.py khi import tương đối.</p></article><article class="exercise"><h3>Bài 06 – Đọc cấu hình INI</h3><p><b>Yêu cầu:</b> Tạo cauhinh.py đọc mức đạt từ config.ini, CLI có thể ghi đè.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo section app có muc_dat=5.</li><li>Dùng ConfigParser đọc số thực; xử lý file thiếu.</li><li>Dùng mặc định None cho tham số CLI và chọn đúng thứ tự ưu tiên.</li></ol><p><b>Cách kiểm tra:</b> python cauhinh.py --muc 6</p><p><b>Kết quả mong đợi:</b></p><pre><code>Mức đạt: 6.0</code></pre><p><b>Lưu ý:</b> Thử không truyền --muc, kỳ vọng 5.0.</p></article><article class="exercise"><h3>Bài 07 – Nhật ký xử lý hồ sơ</h3><p><b>Yêu cầu:</b> Tạo ứng dụng CLI (tên file hoso.py) nhận mã hồ sơ; ghi log nếu rỗng hoặc hợp lệ.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo logs/hoso.log và cấu hình định dạng.</li><li>Nhận mã qua đối số; loại khoảng trắng.</li><li>Ghi INFO nếu hợp lệ, WARNING nếu rỗng; kiểm tra log sau hai lần chạy.</li></ol><p><b>Cách kiểm tra:</b> python hoso.py HS001; python hoso.py " "</p><p><b>Kết quả mong đợi:</b></p><pre><code>INFO ... HS001
-WARNING ... Mã hồ sơ rỗng</code></pre><p><b>Lưu ý:</b> Không ghi dữ liệu nhạy cảm; dấu ... đại diện thời gian/định dạng log.</p></article><article class="exercise"><h3>Bài 08 – unittest</h3><p><b>Yêu cầu:</b> Kiểm thử hàm tính diện tích đã tách từ bài 1.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo tests/test_dientich.py và import hàm.</li><li>Tạo lớp TestCase với các ca 5×7, 1×1, chiều âm, chiều bằng 0.</li><li>So sánh kết quả và kiểm tra ValueError cho hai ca lỗi.</li></ol><p><b>Cách kiểm tra:</b> python -m unittest discover -s tests -p test_dientich.py -v</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 tests, OK</code></pre><p><b>Lưu ý:</b> Hàm nghiệp vụ phải raise khi sai, không chỉ print.</p></article><article class="exercise"><h3>Bài 09 – pytest</h3><p><b>Yêu cầu:</b> Kiểm thử hàm lọc điểm bằng pytest.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tách hàm nhận danh sách, mức và kiểu lọc.</li><li>Tạo ba ca: đạt, chưa đạt, danh sách rỗng.</li><li>Dùng parametrize và assert so sánh list; thêm một ca ngoại lệ điểm ngoài khoảng.</li></ol><p><b>Cách kiểm tra:</b> python -m pytest tests/test_loc.py -q</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 passed</code></pre><p><b>Lưu ý:</b> Không thay đổi danh sách gốc nếu hợp đồng hàm yêu cầu giữ nguyên.</p></article><article class="exercise"><h3>Bài 10 – Ứng dụng quản lý chi phí</h3><p><b>Yêu cầu:</b> Tạo package chiphi có lệnh them, danhsach, tong; lưu CSV, cấu hình và log.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Thiết kế CSV gồm nội dung và số tiền; kiểm tra tiền dương hữu hạn.</li><li>Tách CLI, nghiệp vụ, lưu trữ và cấu hình thành module.</li><li>Ghi log khi thêm thành công hoặc lỗi.</li><li>Viết test cho tổng tiền, dữ liệu rỗng, tiền sai, lưu/đọc trong thư mục tạm.</li><li>Viết README hướng dẫn chạy và cách xem help.</li></ol><p><b>Cách kiểm tra:</b> python -m chiphi them "Văn phòng phẩm" 120000; python -m chiphi tong</p><p><b>Kết quả mong đợi:</b></p><pre><code>Tổng chi: 120000 đồng</code></pre><p><b>Lưu ý:</b> Giả định dữ liệu ban đầu rỗng; không dùng file dữ liệu thật.</p></article></section><section id="review"><h2>8. Tổng kết và tự đánh giá</h2><label class="check"><input type="checkbox"> Tự khai báo tham số vị trí, tùy chọn, kiểu, mặc định và help.</label><label class="check"><input type="checkbox"> Tạo sub-command và gắn hàm xử lý.</label><label class="check"><input type="checkbox"> Phân biệt import tương đối và tuyệt đối; chạy package bằng -m.</label><label class="check"><input type="checkbox"> Đọc INI, hiểu .env và YAML; không lưu bí mật trong mã nguồn.</label><label class="check"><input type="checkbox"> Ghi log đúng cấp độ và tìm file log.</label><label class="check"><input type="checkbox"> Viết test hàm/lớp, kiểm tra ngoại lệ và chạy unittest/pytest.</label><label class="check"><input type="checkbox"> Viết README để người khác cài và sử dụng.</label><p>Thời lượng chính: 30 + 150 + 90 + 120 + 120 + 30 = 540 phút (9 giờ). Mười bài cuối chương dành cho tự học bổ sung.</p></section></main></div><script>document.querySelectorAll("pre").forEach(p=>{let b=document.createElement("button");b.className="copy";b.textContent="Sao chép";b.onclick=async()=>{let t=p.querySelector("code").textContent;try{await navigator.clipboard.writeText(t);b.textContent="Đã sao chép"}catch(e){let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();b.textContent="Đã sao chép"}};p.prepend(b)})</script></body></html>
+Nhật ký: logs/ungdung.log</code></pre></section><section id="ex"><h2>7. 10 bài tập cuối chương (tự học bổ sung)</h2><p>Các bài dưới đây có hướng dẫn giải và mã nguồn tham khảo ẩn. Mỗi bài tạo file riêng hoặc package riêng; chạy từ thư mục gốc tương ứng. Hoàn thành theo thứ tự từ cơ bản đến tổng hợp.</p><article class="exercise"><h3>Bài 01 – Tính diện tích</h3><p><b>Yêu cầu:</b> Tạo dientich.py nhận chiều dài và chiều rộng; tùy chọn --donvi mặc định m.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Khai báo hai đối số float bắt buộc.</li><li>Kiểm tra cả hai số dương và hữu hạn.</li><li>Nhân hai số, hiển thị đơn vị bình phương.</li></ol><p><b>Cách kiểm tra:</b> python dientich.py 5 7</p><p><b>Kết quả mong đợi:</b></p><pre><code>35 m²</code></pre><p><b>Lưu ý:</b> Thử chiều rộng âm, thiếu đối số.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_01; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_01/
+  dientich.py</code></pre><p>Bước 2 — Viết mã nguồn: Viết hàm tính độc lập, sau đó khai báo hai đối số và tùy chọn đơn vị. Hàm này được dùng lại ở bài 8.</p><h4>dientich.py</h4><pre><code>import argparse
+import math
+
+def tinh_dien_tich(dai, rong):
+    if not all(math.isfinite(x) and x &gt; 0 for x in (dai, rong)):
+        raise ValueError("Kích thước phải dương và hữu hạn")
+    return dai * rong
+
+def main():
+    p = argparse.ArgumentParser(description="Tính diện tích")
+    p.add_argument("dai", type=float)
+    p.add_argument("rong", type=float)
+    p.add_argument("--donvi", default="m")
+    a = p.parse_args()
+    try:
+        print(f"{tinh_dien_tich(a.dai, a.rong):g} {a.donvi}²")
+    except ValueError as loi:
+        p.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_01. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python dientich.py 5 7
+python dientich.py 5 7 --donvi cm</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>35 m²
+35 cm²</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 02 – Tính tiền mua hàng</h3><p><b>Yêu cầu:</b> Tạo muahang.py nhận số lượng, đơn giá và --giam.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Chọn số lượng nguyên và đơn giá số thực.</li><li>Đặt giảm giá mặc định 0, giới hạn 0–100.</li><li>Tính thành tiền và số tiền sau giảm.</li></ol><p><b>Cách kiểm tra:</b> python muahang.py 4 15000 --giam 10</p><p><b>Kết quả mong đợi:</b></p><pre><code>54000 đồng</code></pre><p><b>Lưu ý:</b> Thử giảm 100% và 101%.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_02; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_02/
+  muahang.py</code></pre><p>Bước 2 — Viết mã nguồn: Tính tiền trước giảm, nhân với tỷ lệ còn lại; kiểm tra giảm 101% sẽ báo lỗi.</p><h4>muahang.py</h4><pre><code>import math
+
+def tinh_tien(so_luong, don_gia, giam=0):
+    # Kiểm tra dữ liệu trước khi tính tiền
+    if so_luong &lt;= 0 or not math.isfinite(don_gia) or don_gia &lt; 0 or not 0 &lt;= giam &lt;= 100:
+        raise ValueError("Dữ liệu không hợp lệ")
+    return so_luong * don_gia * (1 - giam / 100)
+
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description="Tính tiền mua hàng")
+    parser.add_argument("so_luong", type=int)
+    parser.add_argument("don_gia", type=float)
+    parser.add_argument("--giam", type=float, default=0)
+    args = parser.parse_args()
+    try:
+        print(f"{tinh_tien(args.so_luong, args.don_gia, args.giam):.0f} đồng")
+    except ValueError as loi:
+        parser.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_02. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python muahang.py 4 15000 --giam 10
+python muahang.py 4 15000 --giam 100</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>54000 đồng
+0 đồng</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 03 – Lọc điểm</h3><p><b>Yêu cầu:</b> Tạo loc.py nhận nhiều điểm và --muc, --kieu dat/chuadat.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Khai báo nargs để nhận ít nhất một điểm.</li><li>Dùng choices giới hạn kiểu lọc.</li><li>Kiểm tra dữ liệu rồi lọc theo mức; in số lượng.</li></ol><p><b>Cách kiểm tra:</b> python loc.py 3 5 8 9 --muc 5 --kieu chuadat</p><p><b>Kết quả mong đợi:</b></p><pre><code>[3.0]
+Số lượng: 1</code></pre><p><b>Lưu ý:</b> Điểm bằng mức đạt không thuộc nhóm chưa đạt.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_03; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_03/
+  loc.py</code></pre><p>Bước 2 — Viết mã nguồn: Tách hàm lọc để kiểm thử ở bài 9; điểm bằng 5 thuộc nhóm đạt.</p><h4>loc.py</h4><pre><code>import argparse
+
+def loc_diem(danh_sach, muc=5, kieu="dat"):
+    if not 0 &lt;= muc &lt;= 10 or any(not 0 &lt;= d &lt;= 10 for d in danh_sach):
+        raise ValueError("Điểm và mức đạt phải từ 0 đến 10")
+    if kieu not in ("dat", "chuadat"):
+        raise ValueError("Kiểu lọc sai")
+    return [d for d in danh_sach if (d &gt;= muc if kieu == "dat" else d &lt; muc)]
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("diem", nargs="+", type=float)
+    p.add_argument("--muc", type=float, default=5)
+    p.add_argument("--kieu", choices=["dat", "chuadat"], default="dat")
+    a = p.parse_args()
+    try:
+        ket_qua = loc_diem(a.diem, a.muc, a.kieu)
+        print(ket_qua)
+        print("Số lượng:", len(ket_qua))
+    except ValueError as loi:
+        p.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_03. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python loc.py 3 5 8 9 --muc 5 --kieu chuadat</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>[3.0]
+Số lượng: 1</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 04 – Quản lý công việc</h3><p><b>Yêu cầu:</b> Tạo congviec.py có lệnh them và xem, lưu congviec.txt.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo hai sub-command và hàm xử lý.</li><li>Lệnh them nhận tên công việc và ghi nối UTF-8.</li><li>Lệnh xem đọc từng dòng và đánh số; xử lý file chưa tồn tại.</li></ol><p><b>Cách kiểm tra:</b> python congviec.py them "Soạn báo cáo"; python congviec.py xem</p><p><b>Kết quả mong đợi:</b></p><pre><code>1. Soạn báo cáo</code></pre><p><b>Lưu ý:</b> Giả định file ban đầu rỗng; không dùng w khi thêm.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_04; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_04/
+  congviec.py</code></pre><p>Bước 2 — Viết mã nguồn: Chạy lệnh thêm trước lệnh xem. Mở congviec.txt để thấy dữ liệu vẫn còn sau khi kết thúc chương trình.</p><h4>congviec.py</h4><pre><code>import argparse
+from pathlib import Path
+
+TEP = Path("congviec.txt")
+
+def them(ten):
+    if not ten.strip():
+        raise ValueError("Công việc rỗng")
+    with TEP.open("a", encoding="utf-8") as f:
+        f.write(ten.strip() + "\n")
+
+def xem():
+    if not TEP.exists():
+        print("Chưa có công việc")
+        return
+    for i, dong in enumerate(TEP.read_text(encoding="utf-8").splitlines(), 1):
+        print(f"{i}. {dong}")
+
+p = argparse.ArgumentParser()
+s = p.add_subparsers(dest="lenh", required=True)
+t = s.add_parser("them")
+t.add_argument("ten")
+s.add_parser("xem")
+a = p.parse_args()
+try:
+    if a.lenh == "them":
+        them(a.ten)
+    else:
+        xem()
+except ValueError as loi:
+    p.error(str(loi))
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_04. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python congviec.py them "Soạn báo cáo"
+python congviec.py xem</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>1. Soạn báo cáo</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 05 – Tách package</h3><p><b>Yêu cầu:</b> Tạo package tinhluong trong src với hàm tính lương theo giờ và CLI.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tách hàm tính khỏi print và argparse.</li><li>Tạo __init__.py, __main__.py, cli.py và nghiepvu.py.</li><li>Cấu hình pyproject.toml, cài editable rồi chạy.</li></ol><p><b>Cách kiểm tra:</b> python -m tinhluong 20 50000</p><p><b>Kết quả mong đợi:</b></p><pre><code>1000000 đồng</code></pre><p><b>Lưu ý:</b> Không chạy trực tiếp cli.py khi import tương đối.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_05; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_05/
+  src/tinhluong/__init__.py
+  src/tinhluong/nghiepvu.py
+  src/tinhluong/cli.py
+  src/tinhluong/__main__.py
+  pyproject.toml</code></pre><p>Bước 2 — Viết mã nguồn: Tạo đủ bốn file package và pyproject.toml. Import tương đối chỉ chạy đúng trong ngữ cảnh package.</p><h4>src/tinhluong/__init__.py</h4><pre><code># Đánh dấu package
+</code></pre><h4>src/tinhluong/nghiepvu.py</h4><pre><code>import math
+
+def tinh_luong(gio, don_gia):
+    if not all(math.isfinite(x) and x &gt;= 0 for x in (gio, don_gia)):
+        raise ValueError("Dữ liệu sai")
+    return gio * don_gia
+</code></pre><h4>src/tinhluong/cli.py</h4><pre><code>import argparse
+from .nghiepvu import tinh_luong
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("gio", type=float)
+    p.add_argument("don_gia", type=float)
+    a = p.parse_args()
+    try:
+        print(f"{tinh_luong(a.gio, a.don_gia):.0f} đồng")
+    except ValueError as loi:
+        p.error(str(loi))
+</code></pre><h4>src/tinhluong/__main__.py</h4><pre><code>from .cli import main
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>pyproject.toml</h4><pre><code>[build-system]
+requires = ["setuptools&gt;=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tinhluong"
+version = "0.1.0"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_05. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m pip install -e .
+python -m tinhluong 20 50000</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>1000000 đồng</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 06 – Đọc cấu hình INI</h3><p><b>Yêu cầu:</b> Tạo cauhinh.py đọc mức đạt từ config.ini, CLI có thể ghi đè.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo section app có muc_dat=5.</li><li>Dùng ConfigParser đọc số thực; xử lý file thiếu.</li><li>Dùng mặc định None cho tham số CLI và chọn đúng thứ tự ưu tiên.</li></ol><p><b>Cách kiểm tra:</b> python cauhinh.py --muc 6</p><p><b>Kết quả mong đợi:</b></p><pre><code>Mức đạt: 6.0</code></pre><p><b>Lưu ý:</b> Thử không truyền --muc, kỳ vọng 5.0.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_06; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_06/
+  config.ini
+  cauhinh.py</code></pre><p>Bước 2 — Viết mã nguồn: Thay giá trị trong INI rồi thử lại; tùy chọn CLI có ưu tiên cao nhất.</p><h4>config.ini</h4><pre><code>[app]
+muc_dat = 5
+</code></pre><h4>cauhinh.py</h4><pre><code>import argparse
+from configparser import ConfigParser
+
+p = argparse.ArgumentParser()
+p.add_argument("--muc", type=float)
+
+a = p.parse_args()
+c = ConfigParser()
+c.read("config.ini", encoding="utf-8")
+try:
+    muc = a.muc if a.muc is not None else c.getfloat("app", "muc_dat", fallback=5)
+    if not 0 &lt;= muc &lt;= 10:
+        raise ValueError("Mức đạt phải từ 0 đến 10")
+except ValueError as loi:
+    p.error(str(loi))
+print(f"Mức đạt: {muc}")
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_06. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python cauhinh.py
+python cauhinh.py --muc 6</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>Mức đạt: 5.0
+Mức đạt: 6.0</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 07 – Nhật ký xử lý hồ sơ</h3><p><b>Yêu cầu:</b> Tạo ứng dụng CLI (tên file hoso.py) nhận mã hồ sơ; ghi log nếu rỗng hoặc hợp lệ.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo logs/hoso.log và cấu hình định dạng.</li><li>Nhận mã qua đối số; loại khoảng trắng.</li><li>Ghi INFO nếu hợp lệ, WARNING nếu rỗng; kiểm tra log sau hai lần chạy.</li></ol><p><b>Cách kiểm tra:</b> python hoso.py HS001; python hoso.py " "</p><p><b>Kết quả mong đợi:</b></p><pre><code>INFO ... HS001
+WARNING ... Mã hồ sơ rỗng</code></pre><p><b>Lưu ý:</b> Không ghi dữ liệu nhạy cảm; dấu ... đại diện thời gian/định dạng log.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_07; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_07/
+  hoso.py</code></pre><p>Bước 2 — Viết mã nguồn: Mở logs/hoso.log để xem INFO và WARNING; thời gian thực tế sẽ khác nhau.</p><h4>hoso.py</h4><pre><code>import argparse
+import logging
+from pathlib import Path
+
+Path("logs").mkdir(exist_ok=True)
+logging.basicConfig(filename="logs/hoso.log", level=logging.INFO,
+                    format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
+p = argparse.ArgumentParser()
+p.add_argument("ma")
+a = p.parse_args()
+ma = a.ma.strip()
+if ma:
+    logging.info("Hồ sơ hợp lệ: %s", ma)
+    print("Hồ sơ hợp lệ")
+else:
+    logging.warning("Mã hồ sơ rỗng")
+    print("Mã hồ sơ rỗng")
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_07. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python hoso.py HS001
+python hoso.py " "</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>Hồ sơ hợp lệ
+Mã hồ sơ rỗng</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 08 – unittest</h3><p><b>Yêu cầu:</b> Kiểm thử hàm tính diện tích đã tách từ bài 1.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tạo tests/test_dientich.py và import hàm.</li><li>Tạo lớp TestCase với các ca 5×7, 1×1, chiều âm, chiều bằng 0.</li><li>So sánh kết quả và kiểm tra ValueError cho hai ca lỗi.</li></ol><p><b>Cách kiểm tra:</b> python -m unittest discover -s tests -p test_dientich.py -v</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 tests, OK</code></pre><p><b>Lưu ý:</b> Hàm nghiệp vụ phải raise khi sai, không chỉ print.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_08; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_08/
+  dientich.py
+  tests/test_dientich.py</code></pre><p>Bước 2 — Viết mã nguồn: Dùng lại hàm bài 1. Thử sửa giá trị kỳ vọng 35 thành 36 để thấy FAIL rồi khôi phục.</p><h4>dientich.py</h4><pre><code>import argparse
+import math
+
+def tinh_dien_tich(dai, rong):
+    if not all(math.isfinite(x) and x &gt; 0 for x in (dai, rong)):
+        raise ValueError("Kích thước phải dương và hữu hạn")
+    return dai * rong
+
+def main():
+    p = argparse.ArgumentParser(description="Tính diện tích")
+    p.add_argument("dai", type=float)
+    p.add_argument("rong", type=float)
+    p.add_argument("--donvi", default="m")
+    a = p.parse_args()
+    try:
+        print(f"{tinh_dien_tich(a.dai, a.rong):g} {a.donvi}²")
+    except ValueError as loi:
+        p.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>tests/test_dientich.py</h4><pre><code>import unittest
+from dientich import tinh_dien_tich
+
+class TestDienTich(unittest.TestCase):
+    def test_binh_thuong(self):
+        self.assertEqual(tinh_dien_tich(5, 7), 35)
+    def test_mot(self):
+        self.assertEqual(tinh_dien_tich(1, 1), 1)
+    def test_am(self):
+        with self.assertRaises(ValueError):
+            tinh_dien_tich(-1, 5)
+    def test_khong(self):
+        with self.assertRaises(ValueError):
+            tinh_dien_tich(5, 0)
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_08. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m unittest discover -s tests -p test_dientich.py -v</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>Ran 4 tests ...
+OK</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 09 – pytest</h3><p><b>Yêu cầu:</b> Kiểm thử hàm lọc điểm bằng pytest.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Tách hàm nhận danh sách, mức và kiểu lọc.</li><li>Tạo ba ca: đạt, chưa đạt, danh sách rỗng.</li><li>Dùng parametrize và assert so sánh list; thêm một ca ngoại lệ điểm ngoài khoảng.</li></ol><p><b>Cách kiểm tra:</b> python -m pytest tests/test_loc.py -q</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 passed</code></pre><p><b>Lưu ý:</b> Không thay đổi danh sách gốc nếu hợp đồng hàm yêu cầu giữ nguyên.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_09; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_09/
+  loc.py
+  tests/test_loc.py</code></pre><p>Bước 2 — Viết mã nguồn: Dùng lại hàm bài 3. Kiểm tra cả kết quả và việc giữ nguyên danh sách gốc.</p><h4>loc.py</h4><pre><code>import argparse
+
+def loc_diem(danh_sach, muc=5, kieu="dat"):
+    if not 0 &lt;= muc &lt;= 10 or any(not 0 &lt;= d &lt;= 10 for d in danh_sach):
+        raise ValueError("Điểm và mức đạt phải từ 0 đến 10")
+    if kieu not in ("dat", "chuadat"):
+        raise ValueError("Kiểu lọc sai")
+    return [d for d in danh_sach if (d &gt;= muc if kieu == "dat" else d &lt; muc)]
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("diem", nargs="+", type=float)
+    p.add_argument("--muc", type=float, default=5)
+    p.add_argument("--kieu", choices=["dat", "chuadat"], default="dat")
+    a = p.parse_args()
+    try:
+        ket_qua = loc_diem(a.diem, a.muc, a.kieu)
+        print(ket_qua)
+        print("Số lượng:", len(ket_qua))
+    except ValueError as loi:
+        p.error(str(loi))
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>tests/test_loc.py</h4><pre><code>import pytest
+from loc import loc_diem
+
+@pytest.mark.parametrize("ds, kieu, mong_doi", [([3,5,8], "dat", [5,8]), ([3,5,8], "chuadat", [3]), ([], "dat", [])])
+def test_loc(ds, kieu, mong_doi):
+    ban_dau = ds.copy()
+    assert loc_diem(ds, 5, kieu) == mong_doi
+    assert ds == ban_dau
+
+def test_sai():
+    with pytest.raises(ValueError):
+        loc_diem([11])
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_09. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m pip install pytest
+python -m pytest tests/test_loc.py -q</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>4 passed</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article><article class="exercise"><h3>Bài 10 – Ứng dụng quản lý chi phí</h3><p><b>Yêu cầu:</b> Tạo package chiphi có lệnh them, danhsach, tong; lưu CSV, cấu hình và log.</p><p><b>Hướng dẫn giải:</b></p><ol><li>Thiết kế CSV gồm nội dung và số tiền; kiểm tra tiền dương hữu hạn.</li><li>Tách CLI, nghiệp vụ, lưu trữ và cấu hình thành module.</li><li>Ghi log khi thêm thành công hoặc lỗi.</li><li>Viết test cho tổng tiền, dữ liệu rỗng, tiền sai, lưu/đọc trong thư mục tạm.</li><li>Viết README hướng dẫn chạy và cách xem help.</li></ol><p><b>Cách kiểm tra:</b> python -m chiphi them "Văn phòng phẩm" 120000; python -m chiphi tong</p><p><b>Kết quả mong đợi:</b></p><pre><code>Tổng chi: 120000 đồng</code></pre><p><b>Lưu ý:</b> Giả định dữ liệu ban đầu rỗng; không dùng file dữ liệu thật.</p><details class="solution"><summary>Mở hướng dẫn thực hành và mã nguồn đầy đủ</summary><p>Bước 1 — Chuẩn bị: tạo thư mục BAI_10; mở riêng thư mục này bằng File → Open Folder trong VS Code. Tạo đúng các file và thư mục con bên dưới. Lưu UTF-8 bằng Ctrl+S.</p><pre><code>BAI_10/
+  src/chiphi/__init__.py
+  src/chiphi/nghiepvu.py
+  src/chiphi/cli.py
+  src/chiphi/__main__.py
+  pyproject.toml
+  src/chiphi/luutru.py
+  src/chiphi/cauhinh.py
+  config.ini
+  tests/test_duan.py</code></pre><p>Bước 2 — Viết mã nguồn: Tạo package giống dự án quản lý sinh viên nhưng đổi dữ liệu thành nội dung và số tiền. Kết quả cuối là ứng dụng CLI lưu CSV, đọc INI, ghi log và có kiểm thử.</p><h4>src/chiphi/__init__.py</h4><pre><code># Đánh dấu package
+</code></pre><h4>src/chiphi/nghiepvu.py</h4><pre><code>import math
+
+def kiem_tra(du_lieu, danh_sach):
+    if not du_lieu["noi_dung"].strip():
+        raise ValueError("Nội dung không được rỗng")
+    if not math.isfinite(du_lieu["so_tien"]) or du_lieu["so_tien"] &lt;= 0:
+        raise ValueError("Số tiền phải dương và hữu hạn")
+
+def tong_tien(danh_sach):
+    return sum(float(dong["so_tien"]) for dong in danh_sach)
+</code></pre><h4>src/chiphi/cli.py</h4><pre><code>import argparse
+import logging
+from pathlib import Path
+from . import nghiepvu, luutru
+from .cauhinh import doc_cau_hinh
+
+def main():
+    # Khai báo các lệnh trước khi thực thi nghiệp vụ
+    p = argparse.ArgumentParser(description="Quản lý dữ liệu")
+    lenh = p.add_subparsers(dest="lenh", required=True)
+    t = lenh.add_parser("them", help="Thêm bản ghi")
+    t.add_argument("noi_dung")
+    t.add_argument("so_tien", type=float)
+    lenh.add_parser("tong")
+    lenh.add_parser("danhsach")
+    a = p.parse_args()
+    Path("logs").mkdir(exist_ok=True)
+    logging.basicConfig(filename="logs/app.log", level=logging.INFO,
+                        format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
+    try:
+        tep, muc = doc_cau_hinh()
+        danh_sach = luutru.doc(tep)
+        if a.lenh == "them":
+            du_lieu = {"noi_dung": a.noi_dung.strip(), "so_tien": a.so_tien}
+            nghiepvu.kiem_tra(du_lieu, danh_sach)
+            luutru.them(tep, du_lieu)
+            logging.info("Thêm bản ghi thành công")
+            print("Đã lưu dữ liệu")
+        elif a.lenh == "danhsach":
+            if not danh_sach:
+                print("Chưa có dữ liệu")
+            for dong in danh_sach:
+                print(f"{dong['noi_dung']} | {float(dong['so_tien']):.0f} đồng")
+        else:
+            print(f"Tổng chi: {nghiepvu.tong_tien(danh_sach):.0f} đồng")
+    except (ValueError, OSError) as loi:
+        logging.error("Xử lý thất bại: %s", loi)
+        p.exit(1, f"Lỗi: {loi}\n")
+</code></pre><h4>src/chiphi/__main__.py</h4><pre><code>from .cli import main
+
+if __name__ == "__main__":
+    main()
+</code></pre><h4>pyproject.toml</h4><pre><code>[build-system]
+requires = ["setuptools&gt;=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chiphi"
+version = "0.1.0"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+</code></pre><h4>src/chiphi/luutru.py</h4><pre><code>import csv
+
+COT = ['noi_dung', 'so_tien']
+
+def doc(tep):
+    if not tep.exists():
+        return []
+    with tep.open("r", newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+def them(tep, du_lieu):
+    tep.parent.mkdir(parents=True, exist_ok=True)
+    can_tieu_de = not tep.exists() or tep.stat().st_size == 0
+    with tep.open("a", newline="", encoding="utf-8-sig") as f:
+        ghi = csv.DictWriter(f, fieldnames=COT)
+        if can_tieu_de:
+            ghi.writeheader()
+        ghi.writerow(du_lieu)
+</code></pre><h4>src/chiphi/cauhinh.py</h4><pre><code>from pathlib import Path
+from configparser import ConfigParser
+
+def doc_cau_hinh():
+    c = ConfigParser()
+    c.read("config.ini", encoding="utf-8")
+    tep = Path(c.get("app", "tep", fallback="data/dulieu.csv"))
+    muc = c.getfloat("app", "muc_dat", fallback=5)
+    if not 0 &lt;= muc &lt;= 10:
+        raise ValueError("Mức đạt sai")
+    return tep, muc
+</code></pre><h4>config.ini</h4><pre><code>[app]
+tep = data/dulieu.csv
+muc_dat = 5
+</code></pre><h4>tests/test_duan.py</h4><pre><code>import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from chiphi import nghiepvu, luutru
+
+class TestDuAn(unittest.TestCase):
+    def test_tong(self):
+        self.assertEqual(nghiepvu.tong_tien([{"so_tien": 120000}]), 120000)
+    def test_rong(self):
+        self.assertEqual(nghiepvu.tong_tien([]), 0)
+    def test_tien_sai(self):
+        with self.assertRaises(ValueError):
+            nghiepvu.kiem_tra({"noi_dung":"Giấy", "so_tien":0}, [])
+    def test_luu_doc(self):
+        with TemporaryDirectory() as thu_muc:
+            tep = Path(thu_muc) / "dulieu.csv"
+            self.assertEqual(luutru.doc(tep), [])
+            luutru.them(tep, {"noi_dung":"Giấy", "so_tien":120000})
+            self.assertEqual(luutru.doc(tep)[0]["noi_dung"], "Giấy")
+</code></pre><p>Bước 3 — Chạy: mở Terminal → New Terminal. Kiểm tra đang đứng trong BAI_10. Nhập từng lệnh, không nhập dấu nhắc terminal. Với package, cài editable trước khi chạy; nếu chưa có pytest thì cài như bên dưới.</p><pre><code>python -m pip install -e .
+python -m chiphi them "Văn phòng phẩm" 120000
+python -m chiphi danhsach
+python -m chiphi tong
+python -m unittest discover -s tests -v</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>Đã lưu dữ liệu
+Văn phòng phẩm | 120000 đồng
+Tổng chi: 120000 đồng
+Ran 4 tests ... OK</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article></section><section id="review"><h2>8. Tổng kết và tự đánh giá</h2><label class="check"><input type="checkbox"/> Tự khai báo tham số vị trí, tùy chọn, kiểu, mặc định và help.</label><label class="check"><input type="checkbox"/> Tạo sub-command và gắn hàm xử lý.</label><label class="check"><input type="checkbox"/> Phân biệt import tương đối và tuyệt đối; chạy package bằng -m.</label><label class="check"><input type="checkbox"/> Đọc INI, hiểu .env và YAML; không lưu bí mật trong mã nguồn.</label><label class="check"><input type="checkbox"/> Ghi log đúng cấp độ và tìm file log.</label><label class="check"><input type="checkbox"/> Viết test hàm/lớp, kiểm tra ngoại lệ và chạy unittest/pytest.</label><label class="check"><input type="checkbox"/> Viết README để người khác cài và sử dụng.</label><p>Thời lượng chính: 30 + 150 + 90 + 120 + 120 + 30 = 540 phút (9 giờ). Mười bài cuối chương dành cho tự học bổ sung.</p></section></main></div><script>document.querySelectorAll("pre").forEach(p=>{let b=document.createElement("button");b.className="copy";b.textContent="Sao chép";b.onclick=async()=>{let t=p.querySelector("code").textContent;try{await navigator.clipboard.writeText(t);b.textContent="Đã sao chép"}catch(e){let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();b.textContent="Đã sao chép"}};p.prepend(b)})</script></body></html>
