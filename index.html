@@ -1,1 +1,219 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chương 8 – Ứng dụng console</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f4f7fb;color:#203047;font:16px/1.7 Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:#123d73;color:white;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:20px;margin:0}header small{color:#dbeafe}.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;padding:20px}nav{position:sticky;top:100px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;background:white;padding:14px;border:1px solid #d7e1ef;border-radius:12px}nav a{display:block;color:#194d89;text-decoration:none;padding:8px;font-size:14px}section{background:white;padding:24px;border:1px solid #d7e1ef;border-radius:14px;margin-bottom:20px}h2{color:#123d73;border-bottom:2px solid #dbeafe;padding-bottom:8px}h3{color:#20578d;margin-top:26px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142238;color:#f1f5f9;border-radius:9px;padding:15px;position:relative;font:14px/1.6 Consolas,monospace}button{cursor:pointer;border:1px solid #b7c9df;border-radius:7px;padding:6px 10px;background:white;color:#123d73}.copy{display:block;margin:0 0 8px auto}.exercise{padding:16px;background:#f6faff;border:1px solid #cdddef;border-radius:10px;margin:18px 0}.exercise h3{margin-top:0}.check{display:block;padding:8px}li{margin-bottom:5px}@media(max-width:800px){.layout{display:block;padding:10px}nav{position:static;max-height:none;margin-bottom:12px}header{position:static}section{padding:14px}header h1{font-size:17px}}@media print{nav,button,header small{display:none}.layout{display:block}header{position:static;color:black;background:white}section{border:none;padding:0}pre{background:white;color:black;border:1px solid #aaa}}</style></head><body><header><div><h1>CHƯƠNG 8: ỨNG DỤNG CONSOLE (CLI)</h1><small>argparse · logging · kiểm thử | 9 giờ</small></div><button onclick="window.print()">In / PDF</button></header><div class="layout"><nav><b>MỤC LỤC</b><a href="#intro">1. Mục tiêu và chuẩn bị (30 phút)</a><a href="#cli">2. argparse – tham số và lệnh con (150 phút)</a><a href="#project">3. Cấu trúc dự án và import (90 phút)</a><a href="#config">4. Logging và cấu hình (120 phút)</a><a href="#tests">5. Kiểm thử unittest và pytest (120 phút)</a><a href="#finalproject">6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</a><a href="#ex">7. 10 bài tập cuối chương (tự học bổ sung)</a><a href="#review">8. Tổng kết và tự đánh giá</a></nav><main><section id="intro"><h2>1. Mục tiêu và chuẩn bị (30 phút)</h2><p>CLI (Command-Line Interface) là giao diện dòng lệnh: người dùng nhập lệnh và tham số ngay khi khởi động chương trình, thay vì phải trả lời từng câu hỏi bằng input(). Sau chương này, bạn có thể xây dựng ứng dụng nhiều lệnh, tổ chức mã thành module, lưu cấu hình và nhật ký, viết kiểm thử tự động và tài liệu sử dụng.</p><ol><li>Cài Python 3.11 trở lên và VS Code.</li><li>Tạo thư mục CHUONG_8_THUC_HANH; mở bằng File → Open Folder trong VS Code.</li><li>Chọn Terminal → New Terminal; kiểm tra thư mục hiện tại bằng lệnh cd trên CMD hoặc pwd trên PowerShell.</li><li>Kiểm tra phiên bản Python; nếu python không hoạt động trên Windows, thay bằng py trong các lệnh tương ứng.</li></ol><pre><code>python --version
+python -m pip --version</code></pre><p>Các ví dụ dùng thư viện chuẩn, ngoại trừ pytest, python-dotenv và PyYAML. Tạo môi trường ảo để các thư viện không ảnh hưởng dự án khác:</p><pre><code>python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# Windows CMD: .venv\Scripts\activate.bat
+python -m pip install pytest python-dotenv PyYAML</code></pre><p>Nếu PowerShell chặn kích hoạt, dùng CMD hoặc gọi trực tiếp .venv\Scripts\python.exe thay cho python. Các bài dùng thư viện chuẩn vẫn chạy mà không cần cài thêm gói. Không đặt tên file là argparse.py, logging.py, unittest.py, pytest.py hoặc yaml.py vì sẽ che khuất thư viện thật.</p></section><section id="cli"><h2>2. argparse – tham số và lệnh con (150 phút)</h2><p>argparse là module chuẩn phân tích đối số dòng lệnh. Argument (đối số) là dữ liệu người dùng truyền khi chạy; option (tùy chọn) thường bắt đầu bằng dấu gạch ngang. Parser (bộ phân tích) chuyển chuỗi đối số thành đối tượng Namespace chứa các thuộc tính đã định nghĩa.</p><h3>2.1. Tham số vị trí (positional argument)</h3><p>Tạo tệp <b>01_chao.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
+# Tạo bộ phân tích lệnh và mô tả chương trình
+bo_doc = argparse.ArgumentParser(description=&quot;Chào sinh viên&quot;)
+# ho_ten là đối số bắt buộc theo vị trí
+bo_doc.add_argument(&quot;ho_ten&quot;, help=&quot;Họ và tên sinh viên&quot;)
+# Đọc đối số từ Terminal
+tham_so = bo_doc.parse_args()
+print(f&quot;Xin chào {tham_so.ho_ten}!&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 01_chao.py &quot;Nguyễn Văn An&quot;</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Xin chào Nguyễn Văn An!</code></pre><p>Dấu ngoặc kép giữ cả họ tên thành một đối số. parse_args() tự lấy dữ liệu từ dòng lệnh. Chạy thiếu họ tên sẽ báo lỗi; chạy với --help sẽ hiển thị hướng dẫn và không thực hiện phần in lời chào.</p><pre><code>python 01_chao.py --help
+python 01_chao.py</code></pre><h3>2.2. Tùy chọn, kiểu dữ liệu, giá trị mặc định</h3><p>Tạo tệp <b>02_diem.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
+bo_doc = argparse.ArgumentParser(description=&quot;Tính điểm tổng kết&quot;)
+bo_doc.add_argument(&quot;--giuaky&quot;, type=float, required=True)
+bo_doc.add_argument(&quot;--cuoiky&quot;, type=float, required=True)
+bo_doc.add_argument(&quot;--tyle&quot;, type=float, default=0.4,
+                    help=&quot;Tỷ trọng giữa kỳ, mặc định 0.4&quot;)
+a = bo_doc.parse_args()
+# Kiểm tra điều kiện nghiệp vụ sau khi chuyển kiểu
+if not (0 &lt;= a.giuaky &lt;= 10 and 0 &lt;= a.cuoiky &lt;= 10):
+    bo_doc.error(&quot;Điểm phải từ 0 đến 10&quot;)
+if not 0 &lt;= a.tyle &lt;= 1:
+    bo_doc.error(&quot;Tỷ trọng phải từ 0 đến 1&quot;)
+print(f&quot;Tổng kết: {a.giuaky*a.tyle + a.cuoiky*(1-a.tyle):.2f}&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 02_diem.py --giuaky 8 --cuoiky 9</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Tổng kết: 8.60</code></pre><p>type=float chuyển chuỗi thành số; required=True buộc người dùng nhập tùy chọn; default áp dụng khi bỏ qua tùy chọn. parser.error() in thông báo và thoát với mã 2. Thử --giuaky abc, --giuaky 12 hoặc bỏ --cuoiky để quan sát ba lỗi khác nhau.</p><h3>2.3. Cờ bật/tắt, choices, nargs và bí danh</h3><p>Tạo tệp <b>03_loc.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
+p = argparse.ArgumentParser(description=&quot;Lọc danh sách điểm&quot;)
+p.add_argument(&quot;diem&quot;, nargs=&quot;+&quot;, type=float,
+               help=&quot;Một hoặc nhiều điểm&quot;)
+p.add_argument(&quot;-m&quot;, &quot;--muc&quot;, type=float, default=5)
+p.add_argument(&quot;--kieu&quot;, choices=[&quot;dat&quot;, &quot;chuadat&quot;], default=&quot;dat&quot;)
+p.add_argument(&quot;-v&quot;, &quot;--verbose&quot;, action=&quot;store_true&quot;)
+a = p.parse_args()
+if not all(0 &lt;= d &lt;= 10 for d in a.diem) or not 0 &lt;= a.muc &lt;= 10:
+    p.error(&quot;Điểm và mức phải từ 0 đến 10&quot;)
+ket_qua = [d for d in a.diem if (d &gt;= a.muc) == (a.kieu == &quot;dat&quot;)]
+if a.verbose:
+    print(f&quot;Mức lọc: {a.muc}; loại: {a.kieu}&quot;)
+print(ket_qua)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 03_loc.py 3 5 8 9 -m 6 -v</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Mức lọc: 6.0; loại: dat
+[8.0, 9.0]</code></pre><p>nargs="+" yêu cầu ít nhất một giá trị; "*" cho phép không có giá trị; "?" cho phép tối đa một. choices giới hạn lựa chọn. store_true tạo cờ Boolean, mặc định False; không viết --verbose True. -m và --muc là hai tên của cùng tùy chọn.</p><h3>2.4. Sub-command – lệnh con và help riêng</h3><p>Tạo tệp <b>04_may_tinh.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import argparse
 
+def tinh_cong(a):
+    print(a.x + a.y)
+
+def tinh_nhan(a):
+    print(a.x * a.y)
+
+p = argparse.ArgumentParser(description=&quot;Máy tính CLI&quot;)
+# dest lưu tên lệnh; required bắt buộc chọn lệnh con
+lenh = p.add_subparsers(dest=&quot;lenh&quot;, required=True)
+for ten, ham in [(&quot;cong&quot;, tinh_cong), (&quot;nhan&quot;, tinh_nhan)]:
+    con = lenh.add_parser(ten, help=f&quot;Phép {ten}&quot;)
+    con.add_argument(&quot;x&quot;, type=float)
+    con.add_argument(&quot;y&quot;, type=float)
+    # Gắn hàm xử lý tương ứng cho lệnh con
+    con.set_defaults(xu_ly=ham)
+a = p.parse_args()
+a.xu_ly(a)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 04_may_tinh.py cong 3 4
+python 04_may_tinh.py nhan 3 4</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>7.0
+12.0</code></pre><p>add_subparsers tạo nhóm lệnh con; add_parser khai báo từng lệnh; set_defaults gắn hàm xử lý để không cần chuỗi if/elif dài. Dùng python 04_may_tinh.py --help hoặc python 04_may_tinh.py cong --help. Tùy chọn thuộc lệnh con thường đặt sau tên lệnh con.</p><article class="exercise"><h3>Thực hành 2.1 – Tính học phí</h3><p><b>Yêu cầu:</b> Nhận số tiết, đơn giá và tùy chọn giảm giá phần trăm; in học phí sau giảm.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Xác định hai đối số bắt buộc và một tùy chọn mặc định 0.</li><li>Chuyển kiểu số; kiểm tra số tiết dương, đơn giá không âm, giảm giá từ 0 đến 100.</li><li>Tính tích rồi trừ phần giảm; định dạng tiền.</li></ol><p><b>Cách kiểm tra:</b> Tạo hocphi.py; chạy python hocphi.py 10 50000 --giam 20</p><p><b>Kết quả mong đợi:</b></p><pre><code>400000 đồng</code></pre><p><b>Lưu ý:</b> Không dùng input() thay cho đối số CLI.</p></article><article class="exercise"><h3>Thực hành 2.2 – Lệnh con chuyển đổi</h3><p><b>Yêu cầu:</b> Tạo hai lệnh km-m và m-km.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo parser cha và hai parser con.</li><li>Mỗi lệnh nhận một số không âm.</li><li>Gắn hàm chuyển đổi và hiển thị đơn vị.</li></ol><p><b>Cách kiểm tra:</b> python doidonvi.py km-m 2.5; thử --help</p><p><b>Kết quả mong đợi:</b></p><pre><code>2500 m</code></pre><p><b>Lưu ý:</b> Kiểm tra số âm và thiếu tham số.</p></article></section><section id="project"><h2>3. Cấu trúc dự án và import (90 phút)</h2><p>Module là một file Python; package là nhóm module. Tách phần xử lý nghiệp vụ khỏi giao diện CLI giúp tái sử dụng và kiểm thử mà không cần nhập lệnh. Import tuyệt đối bắt đầu từ tên package; import tương đối dùng dấu chấm chỉ package hiện tại hoặc cha.</p><pre><code>CHUONG_8_THUC_HANH/
+├── src/
+│   └── quanly/
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── cli.py
+│       └── nghiepvu.py
+├── tests/
+├── data/
+├── logs/
+└── pyproject.toml</code></pre><p>Tạo đúng các thư mục và file. __init__.py có thể để trống; __main__.py là điểm khởi chạy khi dùng python -m quanly. src/ chứa mã ứng dụng, tests/ chứa kiểm thử, data/ chứa dữ liệu, logs/ chứa nhật ký. Không chạy trực tiếp cli.py nếu có import tương đối.</p><h3>src/quanly/__init__.py</h3><pre><code># File để trống</code></pre><h3>src/quanly/nghiepvu.py</h3><pre><code>import math
+
+def tinh_trung_binh(danh_sach):
+    &quot;&quot;&quot;Trả về trung bình của danh sách điểm hợp lệ.&quot;&quot;&quot;
+    if not danh_sach:
+        raise ValueError(&quot;Danh sách rỗng&quot;)
+    if any(not math.isfinite(d) or not 0 &lt;= d &lt;= 10 for d in danh_sach):
+        raise ValueError(&quot;Điểm phải từ 0 đến 10&quot;)
+    return sum(danh_sach) / len(danh_sach)</code></pre><h3>src/quanly/cli.py</h3><pre><code>import argparse
+from .nghiepvu import tinh_trung_binh  # import tương đối
+
+def main():
+    p = argparse.ArgumentParser(description=&quot;Quản lý điểm&quot;)
+    p.add_argument(&quot;diem&quot;, nargs=&quot;+&quot;, type=float)
+    a = p.parse_args()
+    try:
+        print(f&quot;Trung bình: {tinh_trung_binh(a.diem):.2f}&quot;)
+    except ValueError as loi:
+        p.error(str(loi))</code></pre><h3>src/quanly/__main__.py</h3><pre><code>from quanly.cli import main  # import tuyệt đối
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre><h3>pyproject.toml</h3><pre><code>[build-system]
+requires = [&quot;setuptools&gt;=61&quot;]
+build-backend = &quot;setuptools.build_meta&quot;
+
+[project]
+name = &quot;quanly-chuong8&quot;
+version = &quot;1.0.0&quot;
+requires-python = &quot;&gt;=3.11&quot;
+
+[tool.setuptools.packages.find]
+where = [&quot;src&quot;]</code></pre><p>Tại thư mục gốc dự án, cài package ở chế độ editable (sửa mã nguồn không cần cài lại):</p><pre><code>python -m pip install -e .
+python -m quanly 7 8 9</code></pre><pre><code>Trung bình: 8.00</code></pre><p>Nếu chưa cài package, có thể dùng lệnh cd src rồi python -m quanly 7 8 9. Trở về thư mục gốc trước các bài kiểm thử. ModuleNotFoundError thường do chưa cài package hoặc chạy sai môi trường Python; attempted relative import with no known parent package thường do chạy trực tiếp file bên trong package.</p><article class="exercise"><h3>Thực hành 3.1 – Tách module học phí</h3><p><b>Yêu cầu:</b> Tổ chức bài học phí thành package riêng.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo package trong src với module tính toán và module CLI.</li><li>Đưa hàm tính vào module nghiệp vụ, không đặt input hoặc print trong hàm.</li><li>Tạo __main__.py và cấu hình tìm package trong pyproject.toml.</li><li>Cài editable và chạy từ thư mục gốc.</li></ol><p><b>Cách kiểm tra:</b> python -m hocphi 10 50000 --giam 20</p><p><b>Kết quả mong đợi:</b></p><pre><code>400000 đồng</code></pre><p><b>Lưu ý:</b> Không tạo hai hàm trùng nhiệm vụ; kiểm tra import trước khi chạy.</p></article></section><section id="config"><h2>4. Logging và cấu hình (120 phút)</h2><p>Log là nhật ký sự kiện. DEBUG dùng khi phân tích chi tiết; INFO cho hoạt động bình thường; WARNING cho bất thường chưa nghiêm trọng; ERROR cho lỗi; CRITICAL cho lỗi nghiêm trọng. Ngưỡng INFO loại DEBUG. Không ghi mật khẩu, token hoặc dữ liệu cá nhân không cần thiết vào nhật ký.</p><h3>4.1. Ghi log ra tệp</h3><p>Tạo tệp <b>05_log.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import logging
+from pathlib import Path
+
+Path(&quot;logs&quot;).mkdir(exist_ok=True)
+logging.basicConfig(filename=&quot;logs/ungdung.log&quot;, encoding=&quot;utf-8&quot;,
+                    level=logging.INFO,
+                    format=&quot;%(asctime)s %(levelname)s %(name)s %(message)s&quot;)
+logger = logging.getLogger(__name__)
+logger.debug(&quot;Chi tiết kiểm thử&quot;)
+logger.info(&quot;Bắt đầu chương trình&quot;)
+logger.warning(&quot;Dữ liệu mẫu chưa đầy đủ&quot;)
+try:
+    ket_qua = 10 / 0
+except ZeroDivisionError:
+    logger.exception(&quot;Không thể chia cho 0&quot;)
+print(&quot;Đã ghi log&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 05_log.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Đã ghi log</code></pre><p>Mở logs/ungdung.log trong VS Code. Có INFO, WARNING, ERROR và traceback; không có DEBUG. logger.exception dùng trong except để ghi cả dấu vết lỗi. Mặc định file log ghi nối tiếp. basicConfig thường gọi một lần ở điểm khởi động, không gọi lặp ở từng module.</p><p>Handler là nơi nhận log (file hoặc terminal); formatter quy định hình thức; logger phát sự kiện. Muốn cả hai nơi, khai báo handlers=[logging.FileHandler(...), logging.StreamHandler()] trong basicConfig thay cho filename. Khi cần giới hạn kích thước log có thể tìm hiểu RotatingFileHandler.</p><h3>4.2. INI – cấu hình có nhóm</h3><p>Tạo tệp <b>06_ini.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>from configparser import ConfigParser
+from pathlib import Path
+
+tep = Path(&quot;config.ini&quot;)
+if not tep.is_file():
+    raise SystemExit(&quot;Thiếu config.ini&quot;)
+c = ConfigParser()
+c.read(tep, encoding=&quot;utf-8&quot;)
+print(c.get(&quot;app&quot;, &quot;ten&quot;))
+print(c.getfloat(&quot;app&quot;, &quot;muc_dat&quot;))
+print(c.getboolean(&quot;app&quot;, &quot;debug&quot;))</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 06_ini.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Quản lý điểm
+5.0
+False</code></pre><p>ConfigParser thuộc thư viện chuẩn. getfloat/getboolean chuyển kiểu; get trả chuỗi. Tên section/key thiếu sẽ gây lỗi; có thể dùng fallback cho thiết lập tùy chọn.</p><p>Trước khi chạy 06_ini.py, tạo config.ini tại thư mục gốc với nội dung:</p><pre><code>[app]
+ten = Quản lý điểm
+muc_dat = 5
+debug = false</code></pre><p>INI phù hợp cấu hình đơn giản. .env thường chứa biến môi trường theo dạng KEY=VALUE; Python không tự đọc file .env. YAML phù hợp cấu hình phân cấp, danh sách và cấu trúc phức tạp; cần thư viện bổ sung.</p><h3>4.3. .env – biến môi trường</h3><p>Tạo tệp <b>07_env.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import os
+from dotenv import load_dotenv
+
+load_dotenv()  # mặc định không ghi đè biến môi trường đã có
+muc = float(os.getenv(&quot;CH8_MUC_DAT&quot;, &quot;5&quot;))
+print(f&quot;Mức đạt: {muc}&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pip install python-dotenv
+python 07_env.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Mức đạt: 6.0 (nếu chưa có biến môi trường cùng tên)</code></pre><p>Tạo .env với CH8_MUC_DAT=6 trước khi chạy. Không đưa .env chứa thông tin bí mật lên Git. os.getenv trả chuỗi hoặc giá trị mặc định; chuyển kiểu và kiểm tra dữ liệu trước khi dùng.</p><pre><code>CH8_MUC_DAT=6</code></pre><h3>4.4. YAML – cấu hình lồng nhau</h3><p>Tạo tệp <b>08_yaml.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import yaml
+with open(&quot;config.yaml&quot;, encoding=&quot;utf-8&quot;) as tep:
+    c = yaml.safe_load(tep)
+print(c[&quot;app&quot;][&quot;ten&quot;])
+print(c[&quot;app&quot;][&quot;muc_dat&quot;])</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pip install PyYAML
+python 08_yaml.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Quản lý điểm
+5</code></pre><p>Tạo config.yaml như bên dưới trước khi chạy. YAML dùng thụt lề bằng dấu cách; không dùng tab. safe_load tránh việc dựng đối tượng Python tùy ý từ dữ liệu YAML; vẫn cần kiểm tra cấu trúc và kiểu dữ liệu.</p><pre><code>app:
+  ten: Quản lý điểm
+  muc_dat: 5
+  debug: false</code></pre><p>Thứ tự ưu tiên cấu hình đề xuất: đối số CLI được cung cấp → biến môi trường → file cấu hình → giá trị mặc định. Phải tự triển khai thứ tự này; argparse không tự đọc INI, YAML hoặc .env.</p><article class="exercise"><h3>Thực hành 4.1 – Nhật ký kiểm tra điểm</h3><p><b>Yêu cầu:</b> Nhập điểm qua CLI; ghi INFO nếu hợp lệ, ERROR nếu ngoài khoảng.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo thư mục logs và cấu hình định dạng thời gian, cấp độ, thông báo.</li><li>Phân tích tham số và kiểm tra điểm từ 0 đến 10.</li><li>Ghi nhật ký đúng cấp độ và hiển thị thông báo.</li></ol><p><b>Cách kiểm tra:</b> python diem_log.py 8; python diem_log.py 15</p><p><b>Kết quả mong đợi:</b></p><pre><code>INFO: Điểm hợp lệ
+ERROR: Điểm không hợp lệ</code></pre><p><b>Lưu ý:</b> Không ghi đè file log mỗi lần chạy.</p></article><article class="exercise"><h3>Thực hành 4.2 – Cấu hình mức đạt</h3><p><b>Yêu cầu:</b> Đọc mức đạt từ INI, cho phép tùy chọn CLI ghi đè.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo INI có section app và muc_dat=5.</li><li>Đọc và chuyển sang số; kiểm tra giới hạn.</li><li>Để mặc định tùy chọn CLI là None để nhận biết có truyền hay không.</li><li>Chọn giá trị CLI nếu được truyền, nếu không dùng INI.</li></ol><p><b>Cách kiểm tra:</b> python locdiem.py 5 6 8 --muc 7</p><p><b>Kết quả mong đợi:</b></p><pre><code>8</code></pre><p><b>Lưu ý:</b> Không nhầm chuỗi 5 với số 5.</p></article></section><section id="tests"><h2>5. Kiểm thử unittest và pytest (120 phút)</h2><p>Kiểm thử tự động so sánh hành vi thực tế với kỳ vọng. Unit test kiểm tra đơn vị nhỏ như hàm; integration test kiểm tra nhiều thành phần phối hợp. Mô hình AAA: Arrange (chuẩn bị), Act (thực hiện), Assert (xác nhận). Nên kiểm thử dữ liệu đúng, biên, rỗng và sai. Test độc lập, không phụ thuộc thứ tự chạy hoặc dữ liệu cá nhân.</p><h3>5.1. assert và kiểm thử đơn giản</h3><p>Tạo tệp <b>09_assert.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>def cong(a, b):
+    return a + b
+
+assert cong(2, 3) == 5
+assert cong(-2, 2) == 0
+print(&quot;Hai kiểm tra đều đạt&quot;)</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python 09_assert.py</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>Hai kiểm tra đều đạt</code></pre><p>assert biểu thức đúng thì chạy tiếp; sai thì phát sinh AssertionError. Thử đổi 5 thành 6. Không dùng assert để kiểm tra dữ liệu nghiệp vụ vì Python -O có thể bỏ qua assert.</p><h3>5.2. unittest – lớp kiểm thử</h3><p>Tạo tệp <b>tests/test_nghiepvu.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import unittest
+from quanly.nghiepvu import tinh_trung_binh
+
+class TestTrungBinh(unittest.TestCase):
+    def test_binh_thuong(self):
+        self.assertAlmostEqual(tinh_trung_binh([7, 8, 9]), 8)
+
+    def test_bien(self):
+        self.assertEqual(tinh_trung_binh([0, 10]), 5)
+
+    def test_rong(self):
+        with self.assertRaises(ValueError):
+            tinh_trung_binh([])
+
+    def test_diem_sai(self):
+        with self.assertRaises(ValueError):
+            tinh_trung_binh([12])
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main()</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m unittest discover -s tests -p test_nghiepvu.py -v</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>4 tests ... OK (thời gian chạy thay đổi)</code></pre><p>Cần cài package ở mục 3 trước. TestCase là lớp cơ sở; phương thức bắt đầu bằng test_ được tự phát hiện. assertEqual so sánh bằng nhau; assertAlmostEqual phù hợp số thực; assertRaises xác nhận đúng ngoại lệ. setUp dùng chuẩn bị lại dữ liệu trước mỗi test, tearDown dùng dọn dẹp.</p><h3>5.3. pytest – hàm kiểm thử và tham số hóa</h3><p>Tạo tệp <b>tests/test_pytest_diem.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import pytest
+from quanly.nghiepvu import tinh_trung_binh
+
+@pytest.mark.parametrize(&quot;diem, mong_doi&quot;, [
+    ([7, 8, 9], 8),
+    ([0, 10], 5),
+    ([8], 8),
+])
+def test_trung_binh(diem, mong_doi):
+    assert tinh_trung_binh(diem) == pytest.approx(mong_doi)
+
+def test_rong():
+    with pytest.raises(ValueError):
+        tinh_trung_binh([])
+
+def test_diem_sai():
+    with pytest.raises(ValueError):
+        tinh_trung_binh([11])</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pip install pytest
+python -m pytest tests/test_pytest_diem.py -q</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>5 passed</code></pre><p>pytest là thư viện ngoài. parametrize tạo nhiều ca kiểm thử từ một hàm; approx hỗ trợ so sánh số thực; raises kiểm tra ngoại lệ. Chạy python -m pytest -v để xem tên từng test; -k rong để lọc tên. Đọc expected/actual và dòng lỗi khi test thất bại.</p><h3>5.4. Kiểm thử tệp và CLI</h3><p>Tạo tệp <b>tests/test_ungdung.py</b> trong thư mục thực hành. Lưu bằng Ctrl+S.</p><pre><code>import subprocess
+import sys
+
+def test_file_tam(tmp_path):
+    # tmp_path là thư mục riêng do pytest cấp
+    tep = tmp_path / &quot;diem.txt&quot;
+    tep.write_text(&quot;8\n9\n&quot;, encoding=&quot;utf-8&quot;)
+    assert tep.read_text(encoding=&quot;utf-8&quot;).splitlines() == [&quot;8&quot;, &quot;9&quot;]
+
+def test_cli():
+    kq = subprocess.run([sys.executable, &quot;-m&quot;, &quot;quanly&quot;, &quot;7&quot;, &quot;9&quot;],
+                        capture_output=True, text=True, encoding=&quot;utf-8&quot;,
+                        env={**__import__(&quot;os&quot;).environ, &quot;PYTHONIOENCODING&quot;: &quot;utf-8&quot;},
+                        timeout=5)
+    assert kq.returncode == 0
+    assert &quot;8.00&quot; in kq.stdout</code></pre><p><b>Cách chạy trong Terminal:</b></p><pre><code>python -m pytest tests/test_ungdung.py -q</code></pre><p><b>Kết quả dự kiến:</b></p><pre><code>2 passed</code></pre><p>tmp_path là fixture (dữ liệu/tài nguyên chuẩn bị cho test), tránh ghi vào dữ liệu thật. subprocess kiểm tra chương trình như người dùng thực tế; returncode 0 là thành công, stdout là đầu ra chuẩn, stderr là luồng lỗi. Kiểm tra CLI sai tham số cũng cần xác nhận mã thoát khác 0.</p><article class="exercise"><h3>Thực hành 5.1 – Kiểm thử hàm học phí</h3><p><b>Yêu cầu:</b> Viết unittest cho hàm tính học phí của mục 3.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Chuẩn bị ca bình thường, giảm 0%, giảm 100%, số tiết âm.</li><li>Dùng assertEqual hoặc assertAlmostEqual cho kết quả.</li><li>Dùng assertRaises cho lỗi nghiệp vụ.</li></ol><p><b>Cách kiểm tra:</b> python -m unittest discover -s tests -p test_hocphi.py -v</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 tests, OK</code></pre><p><b>Lưu ý:</b> Không tính lại kết quả kỳ vọng bằng chính hàm đang kiểm thử.</p></article><article class="exercise"><h3>Thực hành 5.2 – Kiểm thử bằng pytest</h3><p><b>Yêu cầu:</b> Viết test tham số hóa cho hàm xếp loại đạt/chưa đạt.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Chọn điểm 0, 4.99, 5, 10 và điểm ngoài khoảng.</li><li>Khai báo kết quả kỳ vọng tương ứng.</li><li>Tách test ngoại lệ khỏi test bình thường.</li></ol><p><b>Cách kiểm tra:</b> python -m pytest tests/test_xeploai.py -q</p><p><b>Kết quả mong đợi:</b></p><pre><code>5 passed (nếu tạo 5 ca)</code></pre><p><b>Lưu ý:</b> Chú ý điểm đúng bằng mức đạt.</p></article></section><section id="finalproject"><h2>6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</h2><p>Ứng dụng quản lý điểm CLI: thêm sinh viên, liệt kê, thống kê. Dữ liệu CSV lưu giữa các lần chạy; cấu hình INI đặt mức đạt; log ghi hoạt động; kiểm thử hàm nghiệp vụ. Dự án sau mở rộng cấu trúc mục 3, không thay thế các ví dụ trước.</p><article class="exercise"><h3>Dự án: Quản lý điểm sinh viên</h3><p><b>Yêu cầu:</b> Tạo package qlsv trong src. Hỗ trợ lệnh them, danhsach, thongke; dữ liệu gồm mã, họ tên, điểm.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo module nghiepvu.py kiểm tra mã không rỗng, điểm hữu hạn từ 0 đến 10 và mã không trùng.</li><li>Tạo module luutru.py đọc CSV bằng DictReader và ghi nối bằng DictWriter; nếu chưa có file thì tạo thư mục và tiêu đề.</li><li>Tạo module cauhinh.py đọc config.ini; đặt mức đạt mặc định 5 và đường dẫn dữ liệu rõ ràng.</li><li>Tạo module cli.py khai báo ba lệnh con và nối các hàm xử lý.</li><li>Tạo __main__.py; cấu hình log tại main, bắt lỗi dữ liệu hoặc lỗi tệp và báo mã thoát khác 0.</li><li>Viết unittest hoặc pytest cho dữ liệu hợp lệ, điểm sai, mã trùng và danh sách rỗng; dùng thư mục tạm để kiểm thử lưu trữ.</li><li>Viết README.md ghi điều kiện cài đặt, lệnh cài, cú pháp từng lệnh, ví dụ và cách chạy test.</li></ol><p><b>Cách kiểm tra:</b> Sau khi cài package, chạy python -m qlsv them SV01 "Nguyễn Văn An" 8; python -m qlsv danhsach; python -m qlsv thongke</p><p><b>Kết quả mong đợi:</b></p><pre><code>SV01 | Nguyễn Văn An | 8.00
+Số sinh viên: 1
+Điểm trung bình: 8.00
+Số đạt: 1</code></pre><p><b>Lưu ý:</b> Kết quả trên giả định dữ liệu ban đầu rỗng. Không ghi điểm hoặc thông tin sinh viên thật trong bài mẫu.</p></article><h3>Mẫu nội dung README cho dự án</h3><pre><code>Tên ứng dụng: Quản lý điểm CLI
+Yêu cầu: Python 3.11+
+Cài đặt: python -m pip install -e .
+Trợ giúp: python -m qlsv --help
+Thêm: python -m qlsv them SV01 &quot;Nguyễn Văn An&quot; 8
+Liệt kê: python -m qlsv danhsach
+Thống kê: python -m qlsv thongke
+Kiểm thử: python -m pytest -q
+Dữ liệu: data/sinhvien.csv
+Nhật ký: logs/ungdung.log</code></pre></section><section id="ex"><h2>7. 10 bài tập cuối chương (tự học bổ sung)</h2><p>Các bài dưới đây chỉ có hướng dẫn giải, không có mã đáp án. Mỗi bài tạo file riêng hoặc package riêng; chạy từ thư mục gốc tương ứng. Hoàn thành theo thứ tự từ cơ bản đến tổng hợp.</p><article class="exercise"><h3>Bài 01 – Tính diện tích</h3><p><b>Yêu cầu:</b> Tạo dientich.py nhận chiều dài và chiều rộng; tùy chọn --donvi mặc định m.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Khai báo hai đối số float bắt buộc.</li><li>Kiểm tra cả hai số dương và hữu hạn.</li><li>Nhân hai số, hiển thị đơn vị bình phương.</li></ol><p><b>Cách kiểm tra:</b> python dientich.py 5 7</p><p><b>Kết quả mong đợi:</b></p><pre><code>35 m²</code></pre><p><b>Lưu ý:</b> Thử chiều rộng âm, thiếu đối số.</p></article><article class="exercise"><h3>Bài 02 – Tính tiền mua hàng</h3><p><b>Yêu cầu:</b> Tạo muahang.py nhận số lượng, đơn giá và --giam.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Chọn số lượng nguyên và đơn giá số thực.</li><li>Đặt giảm giá mặc định 0, giới hạn 0–100.</li><li>Tính thành tiền và số tiền sau giảm.</li></ol><p><b>Cách kiểm tra:</b> python muahang.py 4 15000 --giam 10</p><p><b>Kết quả mong đợi:</b></p><pre><code>54000 đồng</code></pre><p><b>Lưu ý:</b> Thử giảm 100% và 101%.</p></article><article class="exercise"><h3>Bài 03 – Lọc điểm</h3><p><b>Yêu cầu:</b> Tạo loc.py nhận nhiều điểm và --muc, --kieu dat/chuadat.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Khai báo nargs để nhận ít nhất một điểm.</li><li>Dùng choices giới hạn kiểu lọc.</li><li>Kiểm tra dữ liệu rồi lọc theo mức; in số lượng.</li></ol><p><b>Cách kiểm tra:</b> python loc.py 3 5 8 9 --muc 5 --kieu chuadat</p><p><b>Kết quả mong đợi:</b></p><pre><code>[3.0]
+Số lượng: 1</code></pre><p><b>Lưu ý:</b> Điểm bằng mức đạt không thuộc nhóm chưa đạt.</p></article><article class="exercise"><h3>Bài 04 – Quản lý công việc</h3><p><b>Yêu cầu:</b> Tạo congviec.py có lệnh them và xem, lưu congviec.txt.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo hai sub-command và hàm xử lý.</li><li>Lệnh them nhận tên công việc và ghi nối UTF-8.</li><li>Lệnh xem đọc từng dòng và đánh số; xử lý file chưa tồn tại.</li></ol><p><b>Cách kiểm tra:</b> python congviec.py them "Soạn báo cáo"; python congviec.py xem</p><p><b>Kết quả mong đợi:</b></p><pre><code>1. Soạn báo cáo</code></pre><p><b>Lưu ý:</b> Giả định file ban đầu rỗng; không dùng w khi thêm.</p></article><article class="exercise"><h3>Bài 05 – Tách package</h3><p><b>Yêu cầu:</b> Tạo package tinhluong trong src với hàm tính lương theo giờ và CLI.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tách hàm tính khỏi print và argparse.</li><li>Tạo __init__.py, __main__.py, cli.py và nghiepvu.py.</li><li>Cấu hình pyproject.toml, cài editable rồi chạy.</li></ol><p><b>Cách kiểm tra:</b> python -m tinhluong 20 50000</p><p><b>Kết quả mong đợi:</b></p><pre><code>1000000 đồng</code></pre><p><b>Lưu ý:</b> Không chạy trực tiếp cli.py khi import tương đối.</p></article><article class="exercise"><h3>Bài 06 – Đọc cấu hình INI</h3><p><b>Yêu cầu:</b> Tạo cauhinh.py đọc mức đạt từ config.ini, CLI có thể ghi đè.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo section app có muc_dat=5.</li><li>Dùng ConfigParser đọc số thực; xử lý file thiếu.</li><li>Dùng mặc định None cho tham số CLI và chọn đúng thứ tự ưu tiên.</li></ol><p><b>Cách kiểm tra:</b> python cauhinh.py --muc 6</p><p><b>Kết quả mong đợi:</b></p><pre><code>Mức đạt: 6.0</code></pre><p><b>Lưu ý:</b> Thử không truyền --muc, kỳ vọng 5.0.</p></article><article class="exercise"><h3>Bài 07 – Nhật ký xử lý hồ sơ</h3><p><b>Yêu cầu:</b> Tạo ứng dụng CLI (tên file hoso.py) nhận mã hồ sơ; ghi log nếu rỗng hoặc hợp lệ.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo logs/hoso.log và cấu hình định dạng.</li><li>Nhận mã qua đối số; loại khoảng trắng.</li><li>Ghi INFO nếu hợp lệ, WARNING nếu rỗng; kiểm tra log sau hai lần chạy.</li></ol><p><b>Cách kiểm tra:</b> python hoso.py HS001; python hoso.py " "</p><p><b>Kết quả mong đợi:</b></p><pre><code>INFO ... HS001
+WARNING ... Mã hồ sơ rỗng</code></pre><p><b>Lưu ý:</b> Không ghi dữ liệu nhạy cảm; dấu ... đại diện thời gian/định dạng log.</p></article><article class="exercise"><h3>Bài 08 – unittest</h3><p><b>Yêu cầu:</b> Kiểm thử hàm tính diện tích đã tách từ bài 1.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tạo tests/test_dientich.py và import hàm.</li><li>Tạo lớp TestCase với các ca 5×7, 1×1, chiều âm, chiều bằng 0.</li><li>So sánh kết quả và kiểm tra ValueError cho hai ca lỗi.</li></ol><p><b>Cách kiểm tra:</b> python -m unittest discover -s tests -p test_dientich.py -v</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 tests, OK</code></pre><p><b>Lưu ý:</b> Hàm nghiệp vụ phải raise khi sai, không chỉ print.</p></article><article class="exercise"><h3>Bài 09 – pytest</h3><p><b>Yêu cầu:</b> Kiểm thử hàm lọc điểm bằng pytest.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Tách hàm nhận danh sách, mức và kiểu lọc.</li><li>Tạo ba ca: đạt, chưa đạt, danh sách rỗng.</li><li>Dùng parametrize và assert so sánh list; thêm một ca ngoại lệ điểm ngoài khoảng.</li></ol><p><b>Cách kiểm tra:</b> python -m pytest tests/test_loc.py -q</p><p><b>Kết quả mong đợi:</b></p><pre><code>4 passed</code></pre><p><b>Lưu ý:</b> Không thay đổi danh sách gốc nếu hợp đồng hàm yêu cầu giữ nguyên.</p></article><article class="exercise"><h3>Bài 10 – Ứng dụng quản lý chi phí</h3><p><b>Yêu cầu:</b> Tạo package chiphi có lệnh them, danhsach, tong; lưu CSV, cấu hình và log.</p><p><b>Hướng dẫn giải (không cung cấp mã đáp án):</b></p><ol><li>Thiết kế CSV gồm nội dung và số tiền; kiểm tra tiền dương hữu hạn.</li><li>Tách CLI, nghiệp vụ, lưu trữ và cấu hình thành module.</li><li>Ghi log khi thêm thành công hoặc lỗi.</li><li>Viết test cho tổng tiền, dữ liệu rỗng, tiền sai, lưu/đọc trong thư mục tạm.</li><li>Viết README hướng dẫn chạy và cách xem help.</li></ol><p><b>Cách kiểm tra:</b> python -m chiphi them "Văn phòng phẩm" 120000; python -m chiphi tong</p><p><b>Kết quả mong đợi:</b></p><pre><code>Tổng chi: 120000 đồng</code></pre><p><b>Lưu ý:</b> Giả định dữ liệu ban đầu rỗng; không dùng file dữ liệu thật.</p></article></section><section id="review"><h2>8. Tổng kết và tự đánh giá</h2><label class="check"><input type="checkbox"> Tự khai báo tham số vị trí, tùy chọn, kiểu, mặc định và help.</label><label class="check"><input type="checkbox"> Tạo sub-command và gắn hàm xử lý.</label><label class="check"><input type="checkbox"> Phân biệt import tương đối và tuyệt đối; chạy package bằng -m.</label><label class="check"><input type="checkbox"> Đọc INI, hiểu .env và YAML; không lưu bí mật trong mã nguồn.</label><label class="check"><input type="checkbox"> Ghi log đúng cấp độ và tìm file log.</label><label class="check"><input type="checkbox"> Viết test hàm/lớp, kiểm tra ngoại lệ và chạy unittest/pytest.</label><label class="check"><input type="checkbox"> Viết README để người khác cài và sử dụng.</label><p>Thời lượng chính: 30 + 150 + 90 + 120 + 120 + 30 = 540 phút (9 giờ). Mười bài cuối chương dành cho tự học bổ sung.</p></section></main></div><script>document.querySelectorAll("pre").forEach(p=>{let b=document.createElement("button");b.className="copy";b.textContent="Sao chép";b.onclick=async()=>{let t=p.querySelector("code").textContent;try{await navigator.clipboard.writeText(t);b.textContent="Đã sao chép"}catch(e){let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();b.textContent="Đã sao chép"}};p.prepend(b)})</script></body></html>
