@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Chương 8 – Ứng dụng console</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f4f7fb;color:#203047;font:16px/1.7 Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:#123d73;color:white;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:20px;margin:0}header small{color:#dbeafe}.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;padding:20px}nav{position:sticky;top:100px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;background:white;padding:14px;border:1px solid #d7e1ef;border-radius:12px}nav a{display:block;color:#194d89;text-decoration:none;padding:8px;font-size:14px}section{background:white;padding:24px;border:1px solid #d7e1ef;border-radius:14px;margin-bottom:20px}h2{color:#123d73;border-bottom:2px solid #dbeafe;padding-bottom:8px}h3{color:#20578d;margin-top:26px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142238;color:#f1f5f9;border-radius:9px;padding:15px;position:relative;font:14px/1.6 Consolas,monospace}button{cursor:pointer;border:1px solid #b7c9df;border-radius:7px;padding:6px 10px;background:white;color:#123d73}.copy{display:block;margin:0 0 8px auto}.exercise{padding:16px;background:#f6faff;border:1px solid #cdddef;border-radius:10px;margin:18px 0}.exercise h3{margin-top:0}.check{display:block;padding:8px}li{margin-bottom:5px}@media(max-width:800px){.layout{display:block;padding:10px}nav{position:static;max-height:none;margin-bottom:12px}header{position:static}section{padding:14px}header h1{font-size:17px}}@media print{nav,button,header small{display:none}.layout{display:block}header{position:static;color:black;background:white}section{border:none;padding:0}pre{background:white;color:black;border:1px solid #aaa}}</style><style>details.solution{margin-top:16px;border:1px solid #b9cde6;border-radius:10px;padding:14px;background:#f8fbff}details.solution summary{cursor:pointer;color:#174578;font-weight:bold}details.solution h4{overflow-wrap:anywhere}pre{max-width:100%;overflow:auto}</style></head><body><header><div><h1>CHƯƠNG 8: ỨNG DỤNG CONSOLE (CLI)</h1><small>argparse · logging · kiểm thử | 9 giờ</small></div><button onclick="window.print()">In / PDF</button></header><div class="layout"><nav><b>MỤC LỤC</b><a href="#intro">1. Mục tiêu và chuẩn bị (30 phút)</a><a href="#cli">2. argparse – tham số và lệnh con (150 phút)</a><a href="#project">3. Cấu trúc dự án và import (90 phút)</a><a href="#config">4. Logging và cấu hình (120 phút)</a><a href="#tests">5. Kiểm thử unittest và pytest (120 phút)</a><a href="#finalproject">6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</a><a href="#ex">7. 10 bài tập cuối chương (tự học bổ sung)</a><a href="#review">8. Tổng kết và tự đánh giá</a></nav><main><section id="intro"><h2>1. Mục tiêu và chuẩn bị (30 phút)</h2><p>CLI (Command-Line Interface) là giao diện dòng lệnh: người dùng nhập lệnh và tham số ngay khi khởi động chương trình, thay vì phải trả lời từng câu hỏi bằng input(). Sau chương này, bạn có thể xây dựng ứng dụng nhiều lệnh, tổ chức mã thành module, lưu cấu hình và nhật ký, viết kiểm thử tự động và tài liệu sử dụng.</p><ol><li>Cài Python 3.11 trở lên và VS Code.</li><li>Tạo thư mục CHUONG_8_THUC_HANH; mở bằng File → Open Folder trong VS Code.</li><li>Chọn Terminal → New Terminal; kiểm tra thư mục hiện tại bằng lệnh cd trên CMD hoặc pwd trên PowerShell.</li><li>Kiểm tra phiên bản Python; nếu python không hoạt động trên Windows, thay bằng py trong các lệnh tương ứng.</li></ol><pre><code>python --version
+<html lang="vi"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Chương 8 – Ứng dụng console</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f4f7fb;color:#203047;font:16px/1.7 Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:#123d73;color:white;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:20px;margin:0}header small{color:#dbeafe}.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;padding:20px}nav{position:sticky;top:100px;align-self:start;max-height:calc(100vh - 120px);overflow:auto;background:white;padding:14px;border:1px solid #d7e1ef;border-radius:12px}nav a{display:block;color:#194d89;text-decoration:none;padding:8px;font-size:14px}section{background:white;padding:24px;border:1px solid #d7e1ef;border-radius:14px;margin-bottom:20px}h2{color:#123d73;border-bottom:2px solid #dbeafe;padding-bottom:8px}h3{color:#20578d;margin-top:26px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142238;color:#f1f5f9;border-radius:9px;padding:15px;position:relative;font:14px/1.6 Consolas,monospace}button{cursor:pointer;border:1px solid #b7c9df;border-radius:7px;padding:6px 10px;background:white;color:#123d73}.copy{display:block;margin:0 0 8px auto}.exercise{padding:16px;background:#f6faff;border:1px solid #cdddef;border-radius:10px;margin:18px 0}.exercise h3{margin-top:0}.check{display:block;padding:8px}li{margin-bottom:5px}@media(max-width:800px){.layout{display:block;padding:10px}nav{position:static;max-height:none;margin-bottom:12px}header{position:static}section{padding:14px}header h1{font-size:17px}}@media print{nav,button,header small{display:none}.layout{display:block}header{position:static;color:black;background:white}section{border:none;padding:0}pre{background:white;color:black;border:1px solid #aaa}}</style><style>details.solution{margin-top:16px;border:1px solid #b9cde6;border-radius:10px;padding:14px;background:#f8fbff}details.solution summary{cursor:pointer;color:#174578;font-weight:bold}details.solution h4{overflow-wrap:anywhere}pre{max-width:100%;overflow:auto}</style></head><body><header><div><h1>CHƯƠNG 8: ỨNG DỤNG CONSOLE (CLI)</h1><small>argparse · logging · kiểm thử | 9 giờ</small></div><button onclick="window.print()">In / PDF</button></header><div class="layout"><nav><b>MỤC LỤC</b><a href="#intro">1. Mục tiêu và chuẩn bị (30 phút)</a><a href="#cli">2. argparse – tham số và lệnh con (150 phút)</a><a href="#project">3. Cấu trúc dự án và import (90 phút)</a><a href="#config">4. Logging và cấu hình (120 phút)</a><a href="#tests">5. Kiểm thử unittest và pytest (120 phút)</a><a href="#finalproject">6. Dự án tổng hợp và hướng dẫn sử dụng (30 phút)</a><a href="#ex">7. 10 bài tập cuối chương (tự học bổ sung)</a><a href="#review">8. Tổng kết và tự đánh giá</a><a href="#luyen-tester">9. 20 bài luyện tester (bài 11–30)</a></nav><main><section id="intro"><h2>1. Mục tiêu và chuẩn bị (30 phút)</h2><p>CLI (Command-Line Interface) là giao diện dòng lệnh: người dùng nhập lệnh và tham số ngay khi khởi động chương trình, thay vì phải trả lời từng câu hỏi bằng input(). Sau chương này, bạn có thể xây dựng ứng dụng nhiều lệnh, tổ chức mã thành module, lưu cấu hình và nhật ký, viết kiểm thử tự động và tài liệu sử dụng.</p><ol><li>Cài Python 3.11 trở lên và VS Code.</li><li>Tạo thư mục CHUONG_8_THUC_HANH; mở bằng File → Open Folder trong VS Code.</li><li>Chọn Terminal → New Terminal; kiểm tra thư mục hiện tại bằng lệnh cd trên CMD hoặc pwd trên PowerShell.</li><li>Kiểm tra phiên bản Python; nếu python không hoạt động trên Windows, thay bằng py trong các lệnh tương ứng.</li></ol><pre><code>python --version
 python -m pip --version</code></pre><p>Các ví dụ dùng thư viện chuẩn, ngoại trừ pytest, python-dotenv và PyYAML. Tạo môi trường ảo để các thư viện không ảnh hưởng dự án khác:</p><pre><code>python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
@@ -962,4 +962,691 @@ python -m chiphi tong
 python -m unittest discover -s tests -v</code></pre><p>Bước 4 — Kết quả dự kiến (dữ liệu ban đầu rỗng; thời gian kiểm thử và log có thể khác):</p><pre><code>Đã lưu dữ liệu
 Văn phòng phẩm | 120000 đồng
 Tổng chi: 120000 đồng
-Ran 4 tests ... OK</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article></section><section id="review"><h2>8. Tổng kết và tự đánh giá</h2><label class="check"><input type="checkbox"/> Tự khai báo tham số vị trí, tùy chọn, kiểu, mặc định và help.</label><label class="check"><input type="checkbox"/> Tạo sub-command và gắn hàm xử lý.</label><label class="check"><input type="checkbox"/> Phân biệt import tương đối và tuyệt đối; chạy package bằng -m.</label><label class="check"><input type="checkbox"/> Đọc INI, hiểu .env và YAML; không lưu bí mật trong mã nguồn.</label><label class="check"><input type="checkbox"/> Ghi log đúng cấp độ và tìm file log.</label><label class="check"><input type="checkbox"/> Viết test hàm/lớp, kiểm tra ngoại lệ và chạy unittest/pytest.</label><label class="check"><input type="checkbox"/> Viết README để người khác cài và sử dụng.</label><p>Thời lượng chính: 30 + 150 + 90 + 120 + 120 + 30 = 540 phút (9 giờ). Mười bài cuối chương dành cho tự học bổ sung.</p></section></main></div><script>document.querySelectorAll("pre").forEach(p=>{let b=document.createElement("button");b.className="copy";b.textContent="Sao chép";b.onclick=async()=>{let t=p.querySelector("code").textContent;try{await navigator.clipboard.writeText(t);b.textContent="Đã sao chép"}catch(e){let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();b.textContent="Đã sao chép"}};p.prepend(b)})</script></body></html>
+Ran 4 tests ... OK</code></pre><p>Bước 5 — Tự kiểm tra: thay đổi dữ liệu theo yêu cầu bài, chạy lại và đối chiếu. Nếu báo ModuleNotFoundError, kiểm tra thư mục gốc, môi trường Python và lệnh cài package. Nếu không tìm thấy file, kiểm tra thư mục làm việc bằng lệnh python -c "from pathlib import Path; print(Path.cwd())".</p></details></article></section><section id="review"><h2>8. Tổng kết và tự đánh giá</h2><label class="check"><input type="checkbox"/> Tự khai báo tham số vị trí, tùy chọn, kiểu, mặc định và help.</label><label class="check"><input type="checkbox"/> Tạo sub-command và gắn hàm xử lý.</label><label class="check"><input type="checkbox"/> Phân biệt import tương đối và tuyệt đối; chạy package bằng -m.</label><label class="check"><input type="checkbox"/> Đọc INI, hiểu .env và YAML; không lưu bí mật trong mã nguồn.</label><label class="check"><input type="checkbox"/> Ghi log đúng cấp độ và tìm file log.</label><label class="check"><input type="checkbox"/> Viết test hàm/lớp, kiểm tra ngoại lệ và chạy unittest/pytest.</label><label class="check"><input type="checkbox"/> Viết README để người khác cài và sử dụng.</label><p>Thời lượng chính: 30 + 150 + 90 + 120 + 120 + 30 = 540 phút (9 giờ). Mười bài cuối chương dành cho tự học bổ sung.</p></section><section id="luyen-tester"><h2>9. 20 bài luyện kiểm thử từ dễ đến khó</h2><p>Chỉ viết nghiệp vụ, chạy tester có sẵn. Không có code lời giải trong bộ bài bổ sung. Tất cả dùng unittest, không cần cài thêm thư viện. Tester tự tạo tệp tạm khi cần. Mở từng thư mục riêng, không chạy tất cả từ thư mục cha vì tên module giống nhau.</p><p>Ban đầu khung sẽ báo NotImplementedError. Khi hoàn thiện, chạy lại đến khi OK. Với bài argparse, thông báo usage/error trong các ca kiểm tra dữ liệu sai là bình thường nếu kết quả cuối là OK.</p><article><h3>Bài 11. Tính tổng hai số — Cơ bản</h3><p><b>Yêu cầu:</b> tinh_tong(a, b): trả về tổng hai số.</p><p><b>Hướng dẫn làm:</b> Xác định giá trị trả về; không dùng input hay print. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai11 bằng VS Code. Hai file cần có:</p><pre><code>bai11/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def tinh_tong(a, b):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import tinh_tong
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertEqual(tinh_tong(3, 5), 8)
+
+    def test_02(self):
+        self.assertEqual(tinh_tong(-4, 4), 0)
+
+    def test_03(self):
+        self.assertAlmostEqual(tinh_tong(1.2, 2.3), 3.5)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai11
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai11, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 12. Diện tích hình chữ nhật — Cơ bản</h3><p><b>Yêu cầu:</b> dien_tich(dai, rong): trả về tích hai kích thước; nếu kích thước không dương thì phát sinh ValueError.</p><p><b>Hướng dẫn làm:</b> Kiểm tra kích thước trước khi tính. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai12 bằng VS Code. Hai file cần có:</p><pre><code>bai12/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def dien_tich(dai, rong):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import dien_tich
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertEqual(dien_tich(5, 3), 15)
+
+    def test_02(self):
+        self.assertAlmostEqual(dien_tich(2.5, 4), 10)
+
+    def test_03(self):
+        with self.assertRaises(ValueError): dien_tich(0, 4)
+
+    def test_04(self):
+        with self.assertRaises(ValueError): dien_tich(3, -1)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai12
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai12, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 4 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 4 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 13. Kiểm tra số chẵn — Cơ bản</h3><p><b>Yêu cầu:</b> la_so_chan(n): trả về True nếu n chẵn, False nếu lẻ.</p><p><b>Hướng dẫn làm:</b> Dùng phép chia lấy dư. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai13 bằng VS Code. Hai file cần có:</p><pre><code>bai13/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def la_so_chan(n):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import la_so_chan
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertIs(la_so_chan(8), True)
+
+    def test_02(self):
+        self.assertIs(la_so_chan(-3), False)
+
+    def test_03(self):
+        self.assertIs(la_so_chan(0), True)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai13
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai13, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 14. Chuẩn hóa họ tên — Cơ bản</h3><p><b>Yêu cầu:</b> chuan_hoa(ho_ten): bỏ khoảng trắng thừa ở hai đầu và giữa các từ, viết hoa đầu mỗi từ.</p><p><b>Hướng dẫn làm:</b> Tách từ rồi ghép lại, chuẩn hóa chữ hoa. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai14 bằng VS Code. Hai file cần có:</p><pre><code>bai14/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def chuan_hoa(ho_ten):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import chuan_hoa
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertEqual(chuan_hoa(&quot;  nguyễn   văn an  &quot;), &quot;Nguyễn Văn An&quot;)
+
+    def test_02(self):
+        self.assertEqual(chuan_hoa(&quot;TRẦN BÌNH&quot;), &quot;Trần Bình&quot;)
+
+    def test_03(self):
+        self.assertEqual(chuan_hoa(&quot;   &quot;), &quot;&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai14
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai14, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 15. Xếp loại điểm — Cơ bản</h3><p><b>Yêu cầu:</b> xep_loai(diem): từ 8 đến 10 Giỏi; từ 6.5 đến dưới 8 Khá; từ 5 đến dưới 6.5 Trung bình; dưới 5 Chưa đạt; ngoài 0–10 phát sinh ValueError.</p><p><b>Hướng dẫn làm:</b> Kiểm tra phạm vi trước, sau đó xét từ ngưỡng cao xuống thấp. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai15 bằng VS Code. Hai file cần có:</p><pre><code>bai15/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def xep_loai(diem):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import xep_loai
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertEqual(xep_loai(8), &quot;Giỏi&quot;)
+
+    def test_02(self):
+        self.assertEqual(xep_loai(6.5), &quot;Khá&quot;)
+
+    def test_03(self):
+        self.assertEqual(xep_loai(5), &quot;Trung bình&quot;)
+
+    def test_04(self):
+        self.assertEqual(xep_loai(4.99), &quot;Chưa đạt&quot;)
+
+    def test_05(self):
+        with self.assertRaises(ValueError): xep_loai(11)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai15
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai15, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 5 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 5 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 16. Tính trung bình — Cơ bản</h3><p><b>Yêu cầu:</b> trung_binh(diem): trả về trung bình danh sách; danh sách rỗng phát sinh ValueError.</p><p><b>Hướng dẫn làm:</b> Kiểm tra danh sách rỗng trước khi chia. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai16 bằng VS Code. Hai file cần có:</p><pre><code>bai16/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def trung_binh(diem):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import trung_binh
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertAlmostEqual(trung_binh([4, 7, 9]), 20/3)
+
+    def test_02(self):
+        self.assertEqual(trung_binh([8]), 8)
+
+    def test_03(self):
+        with self.assertRaises(ValueError): trung_binh([])
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai16
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai16, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 17. Lọc điểm đạt — Cơ bản</h3><p><b>Yêu cầu:</b> loc_diem(diem, muc=5): trả về list các điểm từ mức quy định trở lên, giữ nguyên thứ tự.</p><p><b>Hướng dẫn làm:</b> Duyệt danh sách và giữ các phần tử đạt ngưỡng. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai17 bằng VS Code. Hai file cần có:</p><pre><code>bai17/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def loc_diem(diem, muc=5):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import loc_diem
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertEqual(loc_diem([3, 5, 8, 4]), [5, 8])
+
+    def test_02(self):
+        self.assertEqual(loc_diem([5, 7, 9], 7), [7, 9])
+
+    def test_03(self):
+        self.assertEqual(loc_diem([]), [])
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai17
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai17, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 18. Thống kê tần suất — Trung bình</h3><p><b>Yêu cầu:</b> tan_suat(ds): trả về dictionary đếm số lần xuất hiện của mỗi phần tử.</p><p><b>Hướng dẫn làm:</b> Dùng dictionary để cộng dồn số lần gặp. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai18 bằng VS Code. Hai file cần có:</p><pre><code>bai18/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def tan_suat(ds):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import tan_suat
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertEqual(tan_suat([&quot;A&quot;, &quot;B&quot;, &quot;A&quot;]), {&quot;A&quot;: 2, &quot;B&quot;: 1})
+
+    def test_02(self):
+        self.assertEqual(tan_suat([]), {})
+
+    def test_03(self):
+        self.assertEqual(tan_suat([1, 1, 1]), {1: 3})
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai18
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai18, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 19. Tính tiền mua hàng — Trung bình</h3><p><b>Yêu cầu:</b> tinh_tien(so_luong, don_gia, giam=0): trả về tiền sau giảm theo phần trăm; số lượng và đơn giá không âm, giảm từ 0 đến 100, sai thì ValueError.</p><p><b>Hướng dẫn làm:</b> Kiểm tra từng điều kiện, rồi tính số tiền giảm. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai19 bằng VS Code. Hai file cần có:</p><pre><code>bai19/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def tinh_tien(so_luong, don_gia, giam=0):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import tinh_tien
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        self.assertEqual(tinh_tien(3, 100), 300)
+
+    def test_02(self):
+        self.assertAlmostEqual(tinh_tien(2, 100, 15), 170)
+
+    def test_03(self):
+        with self.assertRaises(ValueError): tinh_tien(1, 100, 110)
+
+    def test_04(self):
+        with self.assertRaises(ValueError): tinh_tien(-1, 100)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai19
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai19, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 4 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 4 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 20. Quản lý lớp SinhVien — Trung bình</h3><p><b>Yêu cầu:</b> Lớp SinhVien(ma, ten, diem) có thuộc tính ma, ten, diem và phương thức dat(muc=5) trả về bool. Điểm ngoài 0–10 phát sinh ValueError khi khởi tạo.</p><p><b>Hướng dẫn làm:</b> Lưu các thuộc tính khi khởi tạo; phương thức dat so sánh điểm. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai20 bằng VS Code. Hai file cần có:</p><pre><code>bai20/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+class SinhVien:
+    def __init__(self, ma, ten, diem):
+        raise NotImplementedError(&quot;Chưa làm bài&quot;)
+    def dat(self, muc=5):
+        raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import SinhVien
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        s = SinhVien(&quot;SV01&quot;, &quot;An&quot;, 7); self.assertEqual((s.ma, s.ten, s.diem), (&quot;SV01&quot;, &quot;An&quot;, 7))
+
+    def test_02(self):
+        self.assertIs(SinhVien(&quot;SV02&quot;, &quot;Bình&quot;, 5).dat(), True)
+
+    def test_03(self):
+        self.assertIs(SinhVien(&quot;SV03&quot;, &quot;Cường&quot;, 6).dat(7), False)
+
+    def test_04(self):
+        with self.assertRaises(ValueError): SinhVien(&quot;SV04&quot;, &quot;Duy&quot;, 12)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai20
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai20, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 4 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 4 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 21. Đếm dòng tệp TXT — Trung bình</h3><p><b>Yêu cầu:</b> dem_dong(duong_dan): đếm mọi dòng, kể cả dòng trống; tệp không tồn tại giữ nguyên FileNotFoundError.</p><p><b>Hướng dẫn làm:</b> Mở UTF-8 bằng with, duyệt từng dòng, không bỏ dòng trống. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai21 bằng VS Code. Hai file cần có:</p><pre><code>bai21/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def dem_dong(duong_dan):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import dem_dong
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        p = self.folder / &quot;a.txt&quot;; p.write_text(&quot;An\n\nBình\n&quot;, encoding=&quot;utf-8&quot;); self.assertEqual(dem_dong(p), 3)
+
+    def test_02(self):
+        p = self.folder / &quot;empty.txt&quot;; p.touch(); self.assertEqual(dem_dong(p), 0)
+
+    def test_03(self):
+        with self.assertRaises(FileNotFoundError): dem_dong(self.folder / &quot;missing.txt&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai21
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai21, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 22. Ghi nối công việc — Trung bình</h3><p><b>Yêu cầu:</b> them_viec(duong_dan, ten): thêm tên đã bỏ khoảng trắng hai đầu vào cuối TXT UTF-8, mỗi việc một dòng; tên rỗng phát sinh ValueError.</p><p><b>Hướng dẫn làm:</b> Kiểm tra tên trước khi mở tệp; dùng chế độ ghi nối. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai22 bằng VS Code. Hai file cần có:</p><pre><code>bai22/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def them_viec(duong_dan, ten):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import them_viec
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        p = self.folder / &quot;viec.txt&quot;; them_viec(p, &quot;  Học Python  &quot;); them_viec(p, &quot;Ôn bài&quot;); self.assertEqual(p.read_text(encoding=&quot;utf-8&quot;), &quot;Học Python\nÔn bài\n&quot;)
+
+    def test_02(self):
+        p = self.folder / &quot;viec.txt&quot;; p.write_text(&quot;Cũ\n&quot;, encoding=&quot;utf-8&quot;); them_viec(p, &quot;Mới&quot;); self.assertEqual(p.read_text(encoding=&quot;utf-8&quot;), &quot;Cũ\nMới\n&quot;)
+
+    def test_03(self):
+        with self.assertRaises(ValueError): them_viec(self.folder / &quot;x.txt&quot;, &quot;  &quot;)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai22
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai22, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 23. Đọc bảng điểm CSV — Trung bình</h3><p><b>Yêu cầu:</b> doc_diem(duong_dan): đọc CSV UTF-8 (chấp nhận BOM), cột ma,diem; trả về dict mã → điểm float; điểm sai kiểu phát sinh ValueError.</p><p><b>Hướng dẫn làm:</b> Dùng csv.DictReader và chuyển điểm sang float. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai23 bằng VS Code. Hai file cần có:</p><pre><code>bai23/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def doc_diem(duong_dan):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import doc_diem
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        p=self.folder/&quot;d.csv&quot;; p.write_text(&quot;ma,diem\nSV01,8.5\nSV02,6\n&quot;,encoding=&quot;utf-8-sig&quot;); self.assertEqual(doc_diem(p), {&quot;SV01&quot;:8.5,&quot;SV02&quot;:6.0})
+
+    def test_02(self):
+        p=self.folder/&quot;d.csv&quot;; p.write_text(&quot;ma,diem\n&quot;,encoding=&quot;utf-8&quot;); self.assertEqual(doc_diem(p), {})
+
+    def test_03(self):
+        p=self.folder/&quot;d.csv&quot;; p.write_text(&quot;ma,diem\nSV01,abc\n&quot;,encoding=&quot;utf-8&quot;);
+        with self.assertRaises(ValueError): doc_diem(p)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai23
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai23, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 24. Lưu và đọc JSON — Trung bình</h3><p><b>Yêu cầu:</b> luu_json(duong_dan, du_lieu): ghi JSON UTF-8 giữ tiếng Việt; doc_json(duong_dan): đọc và trả lại dữ liệu; JSON sai cú pháp phát sinh json.JSONDecodeError.</p><p><b>Hướng dẫn làm:</b> Dùng json.dump/load; để ngoại lệ sai định dạng truyền ra. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai24 bằng VS Code. Hai file cần có:</p><pre><code>bai24/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def luu_json(duong_dan, du_lieu):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+
+def doc_json(duong_dan):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import luu_json, doc_json
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        p=self.folder/&quot;a.json&quot;; d={&quot;ten&quot;:&quot;Cà Mau&quot;,&quot;diem&quot;:[8,9]}; luu_json(p,d); self.assertEqual(doc_json(p),d); self.assertIn(&quot;Cà Mau&quot;,p.read_text(encoding=&quot;utf-8&quot;))
+
+    def test_02(self):
+        p=self.folder/&quot;b.json&quot;; luu_json(p,[]); self.assertEqual(doc_json(p),[])
+
+    def test_03(self):
+        p=self.folder/&quot;bad.json&quot;; p.write_text(&quot;{&quot;,encoding=&quot;utf-8&quot;);
+        with self.assertRaises(json.JSONDecodeError): doc_json(p)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai24
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai24, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 25. Thống kê thư mục — Trung bình</h3><p><b>Yêu cầu:</b> thong_ke(thu_muc): trả về dict với khóa txt, csv, json, đếm file trực tiếp (không đếm thư mục hoặc file con); không phân biệt hoa thường.</p><p><b>Hướng dẫn làm:</b> Dùng Path.iterdir, is_file và suffix.lower. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai25 bằng VS Code. Hai file cần có:</p><pre><code>bai25/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def thong_ke(thu_muc):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import thong_ke
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        (self.folder/&quot;a.TXT&quot;).touch(); (self.folder/&quot;b.csv&quot;).touch(); (self.folder/&quot;x.json&quot;).mkdir(); self.assertEqual(thong_ke(self.folder), {&quot;txt&quot;:1,&quot;csv&quot;:1,&quot;json&quot;:0})
+
+    def test_02(self):
+        self.assertEqual(thong_ke(self.folder), {&quot;txt&quot;:0,&quot;csv&quot;:0,&quot;json&quot;:0})
+
+    def test_03(self):
+        (self.folder/&quot;sub&quot;).mkdir(); (self.folder/&quot;sub&quot;/&quot;a.txt&quot;).touch(); self.assertEqual(thong_ke(self.folder)[&quot;txt&quot;],0)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai25
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai25, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 26. Đọc cấu hình INI — Trung bình</h3><p><b>Yêu cầu:</b> doc_muc_dat(duong_dan): đọc [thi], khóa muc_dat kiểu float; mặc định 5.0 nếu thiếu tệp, section hoặc khóa; giá trị sai kiểu phát sinh ValueError.</p><p><b>Hướng dẫn làm:</b> Dùng ConfigParser và getfloat với fallback. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai26 bằng VS Code. Hai file cần có:</p><pre><code>bai26/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def doc_muc_dat(duong_dan):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import doc_muc_dat
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        p=self.folder/&quot;a.ini&quot;; p.write_text(&quot;[thi]\nmuc_dat=6.5\n&quot;,encoding=&quot;utf-8&quot;); self.assertEqual(doc_muc_dat(p),6.5)
+
+    def test_02(self):
+        self.assertEqual(doc_muc_dat(self.folder/&quot;missing.ini&quot;),5.0)
+
+    def test_03(self):
+        p=self.folder/&quot;a.ini&quot;; p.write_text(&quot;[thi]\nmuc_dat=abc\n&quot;,encoding=&quot;utf-8&quot;);
+        with self.assertRaises(ValueError): doc_muc_dat(p)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai26
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai26, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 27. Kiểm tra ghi log — Nâng cao</h3><p><b>Yêu cầu:</b> kiem_tra_diem(diem, logger): điểm 0–10 trả True và ghi INFO với nội dung “Điểm hợp lệ”; ngoài khoảng trả False và ghi ERROR với nội dung “Điểm không hợp lệ”. Dùng logger được truyền vào.</p><p><b>Hướng dẫn làm:</b> Gọi phương thức info/error trên logger nhận từ tham số. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai27 bằng VS Code. Hai file cần có:</p><pre><code>bai27/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def kiem_tra_diem(diem, logger):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import kiem_tra_diem
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        logger=logging.getLogger(&quot;bai27.valid&quot;);
+        with self.assertLogs(logger,level=&quot;INFO&quot;) as cm: self.assertIs(kiem_tra_diem(8,logger),True)
+        self.assertIn(&quot;INFO&quot;,cm.output[0]); self.assertIn(&quot;Điểm hợp lệ&quot;,cm.output[0])
+
+    def test_02(self):
+        logger=logging.getLogger(&quot;bai27.invalid&quot;);
+        with self.assertLogs(logger,level=&quot;ERROR&quot;) as cm: self.assertIs(kiem_tra_diem(11,logger),False)
+        self.assertIn(&quot;Điểm không hợp lệ&quot;,cm.output[0])
+
+    def test_03(self):
+        logger=logging.getLogger(&quot;bai27.boundary&quot;);
+        with self.assertLogs(logger,level=&quot;INFO&quot;): self.assertIs(kiem_tra_diem(0,logger),True); self.assertIs(kiem_tra_diem(10,logger),True)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai27
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai27, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 3 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 3 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 28. Argparse tham số — Nâng cao</h3><p><b>Yêu cầu:</b> tao_parser(): trả về argparse.ArgumentParser nhận tham số vị trí so_luong (int), tùy chọn --don-gia (float, bắt buộc), --giam (float, mặc định 0).</p><p><b>Hướng dẫn làm:</b> Tạo parser rồi trả về, không gọi parse_args trong hàm. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai28 bằng VS Code. Hai file cần có:</p><pre><code>bai28/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def tao_parser():
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import tao_parser
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        p=tao_parser(); self.assertIsInstance(p,argparse.ArgumentParser); a=p.parse_args([&quot;3&quot;,&quot;--don-gia&quot;,&quot;20.5&quot;]); self.assertEqual((a.so_luong,a.don_gia,a.giam),(3,20.5,0))
+
+    def test_02(self):
+        a=tao_parser().parse_args([&quot;2&quot;,&quot;--don-gia&quot;,&quot;10&quot;,&quot;--giam&quot;,&quot;15&quot;]); self.assertEqual(a.giam,15.0)
+
+    def test_03(self):
+        with self.assertRaises(SystemExit) as cm: tao_parser().parse_args([&quot;abc&quot;,&quot;--don-gia&quot;,&quot;10&quot;])
+        self.assertEqual(cm.exception.code,2)
+
+    def test_04(self):
+        with self.assertRaises(SystemExit) as cm: tao_parser().parse_args([&quot;2&quot;])
+        self.assertEqual(cm.exception.code,2)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai28
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai28, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 4 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 4 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 29. CLI có lệnh con — Nâng cao</h3><p><b>Yêu cầu:</b> tao_parser(): parser có sub-command bắt buộc, dest=lenh; them nhận ten (chuỗi), --diem (float bắt buộc); danhsach nhận --dat (store_true, mặc định False).</p><p><b>Hướng dẫn làm:</b> Dùng add_subparsers, add_parser và store_true. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai29 bằng VS Code. Hai file cần có:</p><pre><code>bai29/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def tao_parser():
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import tao_parser
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        a=tao_parser().parse_args([&quot;them&quot;,&quot;An&quot;,&quot;--diem&quot;,&quot;8.5&quot;]); self.assertEqual((a.lenh,a.ten,a.diem),(&quot;them&quot;,&quot;An&quot;,8.5))
+
+    def test_02(self):
+        a=tao_parser().parse_args([&quot;danhsach&quot;,&quot;--dat&quot;]); self.assertIs(a.dat,True); self.assertEqual(a.lenh,&quot;danhsach&quot;)
+
+    def test_03(self):
+        self.assertIs(tao_parser().parse_args([&quot;danhsach&quot;]).dat,False)
+
+    def test_04(self):
+        with self.assertRaises(SystemExit) as cm: tao_parser().parse_args([])
+        self.assertEqual(cm.exception.code,2)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai29
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai29, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 4 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 4 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article><article><h3>Bài 30. Dự án quản lý điểm CLI — Nâng cao</h3><p><b>Yêu cầu:</b> main(argv): xử lý lệnh them MA TEN DIEM --file PATH (thêm vào CSV ma,ten,diem, tự ghi tiêu đề nếu tệp mới), thongke --file PATH (in chính xác Số sinh viên: N và Điểm trung bình: X.XX; rỗng là 0.00). Trả 0 khi thành công; điểm ngoài 0–10 hoặc mã trùng trả 1, không ghi thêm. Không chạy main tự động khi import.</p><p><b>Hướng dẫn làm:</b> Tách bước phân tích tham số, đọc CSV, kiểm tra trùng, ghi CSV và thống kê. Tự hoàn thiện hàm/lớp trong nghiepvu.py; không thay đổi chữ ký hoặc tester.</p><p><b>Chuẩn bị:</b> giải nén ZIP, mở thư mục bai30 bằng VS Code. Hai file cần có:</p><pre><code>bai30/
+├── nghiepvu.py
+└── test_nghiepvu.py</code></pre><details><summary>Xem khung file cần tự làm (không có lời giải)</summary><pre><code># Tự hoàn thiện nghiệp vụ theo đề bài. Không sửa tester.
+
+def main(argv):
+    raise NotImplementedError(&quot;Chưa làm bài&quot;)
+</code></pre></details><details><summary>Xem mã tester và dữ liệu kiểm tra</summary><pre><code>import unittest
+import tempfile
+from pathlib import Path
+import json, csv, logging, argparse, contextlib, io
+from nghiepvu import main
+
+class TestBai(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+
+    def test_01(self):
+        p=self.folder/&quot;sv.csv&quot;; self.assertEqual(main([&quot;them&quot;,&quot;SV01&quot;,&quot;An&quot;,&quot;8&quot;,&quot;--file&quot;,str(p)]),0); self.assertEqual(main([&quot;them&quot;,&quot;SV02&quot;,&quot;Bình&quot;,&quot;6&quot;,&quot;--file&quot;,str(p)]),0);
+        with p.open(encoding=&quot;utf-8&quot;,newline=&quot;&quot;) as f: rows=list(csv.DictReader(f))
+        self.assertEqual([r[&quot;ma&quot;] for r in rows],[&quot;SV01&quot;,&quot;SV02&quot;]); self.assertEqual([float(r[&quot;diem&quot;]) for r in rows],[8,6])
+        with contextlib.redirect_stdout(io.StringIO()) as out: self.assertEqual(main([&quot;thongke&quot;,&quot;--file&quot;,str(p)]),0)
+        self.assertEqual(out.getvalue().strip(),&quot;Số sinh viên: 2\nĐiểm trung bình: 7.00&quot;)
+
+    def test_02(self):
+        p=self.folder/&quot;sv.csv&quot;; self.assertEqual(main([&quot;them&quot;,&quot;SV01&quot;,&quot;An&quot;,&quot;11&quot;,&quot;--file&quot;,str(p)]),1); self.assertFalse(p.exists())
+
+    def test_03(self):
+        p=self.folder/&quot;sv.csv&quot;; main([&quot;them&quot;,&quot;SV01&quot;,&quot;An&quot;,&quot;8&quot;,&quot;--file&quot;,str(p)]); before=p.read_bytes(); self.assertEqual(main([&quot;them&quot;,&quot;SV01&quot;,&quot;Khác&quot;,&quot;9&quot;,&quot;--file&quot;,str(p)]),1); self.assertEqual(p.read_bytes(),before)
+
+    def test_04(self):
+        p=self.folder/&quot;sv.csv&quot;;
+        with contextlib.redirect_stdout(io.StringIO()) as out: self.assertEqual(main([&quot;thongke&quot;,&quot;--file&quot;,str(p)]),0)
+        self.assertEqual(out.getvalue().strip(),&quot;Số sinh viên: 0\nĐiểm trung bình: 0.00&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    unittest.main(verbosity=2)
+</code></pre></details><p><b>Cách chạy:</b> từ thư mục gốc của bộ bài tập, mở Terminal:</p><pre><code>cd bai30
+python -m unittest -v</code></pre><p>Windows có thể dùng <code>py -m unittest -v</code>. Nếu đã mở đúng thư mục bai30, bỏ qua lệnh cd.</p><p><b>Kết quả khi đạt:</b></p><pre><code>Ran 4 tests
+
+OK</code></pre><p><b>Sản phẩm:</b> file nghiepvu.py đáp ứng các yêu cầu trên và vượt qua 4 ca kiểm thử. Nếu FAIL, đọc dòng AssertionError; nếu ERROR, đọc traceback, sửa nghiệp vụ và chạy lại.</p></article></section></main></div><script>document.querySelectorAll("pre").forEach(p=>{let b=document.createElement("button");b.className="copy";b.textContent="Sao chép";b.onclick=async()=>{let t=p.querySelector("code").textContent;try{await navigator.clipboard.writeText(t);b.textContent="Đã sao chép"}catch(e){let a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();b.textContent="Đã sao chép"}};p.prepend(b)})</script></body></html>
